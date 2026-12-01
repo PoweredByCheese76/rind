@@ -55,7 +55,8 @@ switcher shows the list in `app/utils/family.ts`.
 ## Usage
 
 - `pnpm dev` shows the parts on their own (`.playground/`).
-- `make ci` runs the checks (lint, typecheck, tests, secret scan), as in every app.
+- `make ci` runs the checks (lint, typecheck, tests, secret scan), as in every app. `make consumer`
+  typechecks `.consumer/`, a small app extending Rind from under `node_modules` as the apps do.
 - Release: tag `v1.x.y` and move the `v1` tag; apps follow `#v1`. A breaking change is `v2`.
 
 ## Design
