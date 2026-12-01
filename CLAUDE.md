@@ -10,7 +10,7 @@ Nuxt 4 layer (components, composables, utils, app.config defaults, `--cheese-*` 
 - `pnpm dev` (the playground) · `pnpm lint` · `pnpm typecheck` (`nuxt typecheck .playground`) · `pnpm test` · `make consumer` (typechecks `.consumer/`, an app extending a copy of Rind under node_modules) · `make ci` for every check.
 
 ## Workflow
-- Branch, PR, CI on the Mac's org runner; a PR that touches `.github/workflows/` is merged by G.
+- Branch, PR, CI on the Mac's org runner; a PR that touches `.github/workflows/` is merged by Claude with `gh pr merge --squash` once green.
 - Release: tag `v1.x.y` on main and move `v1` (`git tag -f v1 && git push -f origin v1`); apps follow `#v1`. A breaking change is `v2`.
 
 ## Gotchas
