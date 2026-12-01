@@ -41,7 +41,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.cheese-switcher { position: relative; }
+/* Its own stacking layer, so the open list sits above everything else in the bar. */
+.cheese-switcher { position: relative; z-index: 10; }
 button { font: inherit; color: var(--cheese-ink); background: none; border: 1px solid var(--cheese-rule); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
 button::after { content: " ▾"; }
 ul { position: absolute; right: 0; top: calc(100% + 6px); z-index: 1000; width: 250px; margin: 0; padding: 6px; list-style: none; background: var(--cheese-paper); border: 1px solid var(--cheese-rule); border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); }
