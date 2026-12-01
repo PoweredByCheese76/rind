@@ -18,3 +18,4 @@ Nuxt 4 layer (components, composables, utils, app.config defaults, `--cheese-*` 
 - Paths in the layer's nuxt.config.ts must be absolute (`fileURLToPath(new URL(..., import.meta.url))`): relative ones resolve against the app. Don't import `@nuxt/kit` there: apps pulling the layer with giget don't install its dependencies.
 - The switcher fetches the home page's `/apps.json` from another origin: poweredbycheese.com must answer it with `Access-Control-Allow-Origin`, or every app logs a CORS error and the switcher falls back to `FAMILY`.
 - `@nuxt/eslint` is in the playground's config only, so `eslint.config.mjs` imports `.playground/.nuxt/eslint.config.mjs` (made by `pnpm install`'s `nuxt prepare .playground`).
+- On touch screens (`pointer: coarse`) every control in the bar, switcher and footer is at least 44x44 (Apple's HIG); desktop keeps the compact sizes. Use `box-sizing: border-box` with `min-height` on padded links. homefile's phone-sweep test checks it.

@@ -24,4 +24,6 @@ defineProps<{ user?: { name: string } | null, signInTo: string, accountTo: strin
 a:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 .short { display: none; }
 @media (max-width: 480px) { .long { display: none; } .short { display: inline; } }
+/* Apple's HIG: 44x44pt touch targets. */
+@media (pointer: coarse) { .cheese-account, .cheese-signin { box-sizing: border-box; min-width: 44px; min-height: 44px; justify-content: center; } }
 </style>
