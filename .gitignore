@@ -1,0 +1,45 @@
+# Nuxt dev/build outputs
+.output
+.data
+.nuxt
+.nitro
+.cache
+.claude
+dist
+
+# Node dependencies
+node_modules
+
+# Logs
+logs
+*.log
+
+# Misc
+.DS_Store
+.fleet
+.idea
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# PocketBase
+pb_data/
+pocketbase
+
+# GeoIP database (download via scripts/download-geolite2.sh)
+*.mmdb
+
+# Certbot / Let's Encrypt certificates
+certbot/
+
+# Secrets beside the code: never committed (gitleaks also scans CI)
+*-token.txt
+*-token.json
+*recovery-code*.txt
+*.pem
+*.key
+
+# make ci's scratch
+.ci/

@@ -1,0 +1,33 @@
+{
+  "name": "@poweredbycheese/rind",
+  "private": true,
+  "type": "module",
+  "description": "The Powered by Cheese family layer: the bar, app switcher, footer and sign-in button every app shares.",
+  "main": "./nuxt.config.ts",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "nuxt dev .playground",
+    "dev:prepare": "nuxt prepare .playground",
+    "postinstall": "nuxt prepare .playground",
+    "lint": "eslint .",
+    "typecheck": "nuxt typecheck .playground",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "nuxt": "^4.0.0"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@types/node": "^26.4.1",
+    "eslint": "^10.8.0",
+    "nuxt": "^4.7.0",
+    "playwright-core": "^1.65.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.0",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.8"
+  }
+}

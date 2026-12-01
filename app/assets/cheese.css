@@ -1,0 +1,23 @@
+/* Rind's own tokens. Prefixed --cheese-* and used only by Rind's components,
+   so an app's styles (Nuxt UI, Tailwind or plain CSS) are never touched. */
+:root {
+  --cheese-gold: #8a5a00;
+  --cheese-gold-soft: #fff1c9;
+  --cheese-paper: #ffffff;
+  --cheese-ink: #1f1d18;
+  --cheese-quiet: #6a665c;
+  --cheese-rule: #e6e2d8;
+  --cheese-hover: #f5f2ea;
+  --cheese-font-display: "Fraunces", ui-serif, Georgia, serif;
+  --cheese-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --cheese-font-data: "SF Mono", ui-monospace, Menlo, monospace;
+}
+.cheese-dark {
+  --cheese-gold: #f5c04a;
+  --cheese-gold-soft: #3a2f12;
+  --cheese-paper: #1c1b19;
+  --cheese-ink: #eeeae0;
+  --cheese-quiet: #a39f94;
+  --cheese-rule: #2f2d29;
+  --cheese-hover: #2a2925;
+}
