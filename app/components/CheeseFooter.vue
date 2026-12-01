@@ -33,4 +33,10 @@ nav :deep(a), nav a { color: var(--cheese-ink); text-decoration: none; }
 nav :deep(a:hover), nav a:hover { text-decoration: underline; }
 .family { margin-left: auto; color: var(--cheese-gold); font-weight: 600; text-decoration: none; }
 a:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
+/* Apple's HIG: 44x44pt touch targets. The links grow, so the rows and the footer lose their spacing. */
+@media (pointer: coarse) {
+  .cheese-footer { row-gap: 0; padding-top: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  nav { row-gap: 0; }
+  nav :deep(a), nav a, .family { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}
 </style>

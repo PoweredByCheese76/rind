@@ -41,4 +41,9 @@ const color = computed(() => dark.value ? cheese.accent.dark : cheese.accent.lig
 .grow { flex: 1; }
 a:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 480px) { .home span, .sep { display: none; } }
+/* Apple's HIG: 44x44pt touch targets. The controls grow, so the bar drops its own padding. */
+@media (pointer: coarse) {
+  .cheese-bar { padding-top: 0; padding-bottom: 0; }
+  .home { min-width: 44px; min-height: 44px; justify-content: center; }
+}
 </style>

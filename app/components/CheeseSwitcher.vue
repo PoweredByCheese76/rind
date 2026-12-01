@@ -52,4 +52,9 @@ small { color: var(--cheese-quiet); font-size: 10.5px; text-transform: uppercase
 .home { border-top: 1px solid var(--cheese-rule); margin-top: 4px; padding-top: 4px; }
 .home a { display: block; color: var(--cheese-gold); }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
+/* Apple's HIG: 44x44pt touch targets. */
+@media (pointer: coarse) {
+  button, li a, .home a { box-sizing: border-box; min-height: 44px; }
+  .home a { display: flex; align-items: center; }
+}
 </style>
