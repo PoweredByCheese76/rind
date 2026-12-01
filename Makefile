@@ -7,7 +7,7 @@ APP := rind
 PLATFORM ?= $(HOME)/dev/platform/repo
 include $(PLATFORM)/ci.mk
 
-.PHONY: install lint typecheck test verify audit trivy
+.PHONY: install lint typecheck consumer test verify audit trivy
 
 install:
 	pnpm install --frozen-lockfile
@@ -21,7 +21,17 @@ typecheck: install
 test: install
 	pnpm test
 
-verify: lint typecheck test
+# An app extending Rind the way the family does (.consumer/): from a copy
+# under node_modules, which an app's tsconfig excludes. Catches anything
+# that only works when Rind is the project itself, such as global types.
+consumer: install
+	rm -rf .consumer/node_modules
+	mkdir -p .consumer/node_modules/rind
+	cp -R nuxt.config.ts app .consumer/node_modules/rind/
+	pnpm exec nuxt prepare .consumer
+	pnpm exec nuxt typecheck .consumer
+
+verify: lint typecheck consumer test
 
 # Its own target: a new advisory can turn it red with no code change.
 audit: install
