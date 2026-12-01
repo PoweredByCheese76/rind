@@ -1,0 +1,32 @@
+// The types Rind shares with the apps that extend it. A layer's app/ is part
+// of every extending app's TypeScript project, so these reach them too.
+
+declare global {
+  /** An app's signature cheese: the motif its badge draws (app/utils/motifs.ts). */
+  type CheeseMotif = 'board' | 'gouda' | 'cheddar' | 'stilton' | 'emmental' | 'parmigiano' | 'morbier' | 'chevre'
+
+  /** `cheese` in app.config.ts (defaults in Rind's app/app.config.ts). */
+  interface CheeseConfig {
+    /** The app's id: its repository name in PoweredByCheese76 (lowercase). */
+    app: string
+    /** The name shown in the bar, as the app writes it. */
+    name: string
+    /** Its signature cheese, and the motif its badge draws. */
+    motif: CheeseMotif
+    /** The app's own accent, light and dark. The badge is drawn in it. */
+    accent: { light: string, dark: string }
+    /** 'both' follows the app's light/dark choice; 'light' or 'dark' pins Rind's parts. */
+    scheme: 'both' | 'light' | 'dark'
+    /** The family home page and the shared pages. */
+    home: string
+    /** Where the app switcher reads the list of apps (served by the home page). */
+    appsUrl: string
+  }
+}
+
+declare module 'nuxt/schema' {
+  interface AppConfigInput { cheese?: Partial<CheeseConfig> }
+  interface AppConfig { cheese: CheeseConfig }
+}
+
+export {}

@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+import { FAMILY, mergeApps } from '../app/utils/family'
+import { MOTIFS } from '../app/utils/motifs'
+
+describe('mergeApps', () => {
+  it('falls back to the family with URLs when apps.json is missing or empty', () => {
+    expect(mergeApps(null, 'https://poweredbycheese.com').map(a => a.app)).toEqual(FAMILY.filter(a => a.url).map(a => a.app))
+    expect(mergeApps([], 'https://poweredbycheese.com')).toHaveLength(FAMILY.filter(a => a.url).length)
+  })
+
+  it('takes names and status from apps.json and keeps the cheese and accent', () => {
+    const [cv] = mergeApps([{ name: 'CyclingVigilante', app: 'CyclingVigilante', hobby: 'cycling', status: 'building', url: 'https://cyclingvigilante.poweredbycheese.com', path: '/cycling/cyclingvigilante' }], 'https://poweredbycheese.com')
+    expect(cv).toMatchObject({ app: 'cyclingvigilante', status: 'building', motif: 'morbier' })
+  })
+
+  it('links an app with no URL of its own to its page on the home page', () => {
+    const [g] = mergeApps([{ name: 'Gather', app: 'gather', hobby: 'coding', status: 'building', path: '/coding/gather' }], 'https://poweredbycheese.com')
+    expect(g.url).toBe('https://poweredbycheese.com/coding/gather')
+  })
+
+  it('gives an app Rind does not know yet the family look', () => {
+    const [n] = mergeApps([{ name: 'New', app: 'new-app', hobby: 'coding', status: 'beta', url: 'https://new.poweredbycheese.com', path: '/coding/new' }], 'https://poweredbycheese.com')
+    expect(n.motif).toBe('board')
+  })
+})
+
+describe('family', () => {
+  it('draws every app with a motif that exists', () => {
+    for (const a of FAMILY) expect(MOTIFS[a.motif], a.app).toBeTruthy()
+  })
+  it('uses lowercase repository names', () => {
+    for (const a of FAMILY) expect(a.app).toBe(a.app.toLowerCase())
+  })
+})

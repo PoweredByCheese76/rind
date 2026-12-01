@@ -48,7 +48,9 @@ Then place the parts in the app's layout:
 ```
 
 **Content Security Policy:** the switcher fetches `https://poweredbycheese.com/apps.json`, so
-add `https://poweredbycheese.com` to the app's `connect-src`.
+add `https://poweredbycheese.com` to the app's `connect-src`. The home page answers it with
+`Access-Control-Allow-Origin`, so the browser lets any app read it; if the fetch fails, the
+switcher shows the list in `app/utils/family.ts`.
 
 ## Usage
 
