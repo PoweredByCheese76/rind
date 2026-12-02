@@ -11,11 +11,14 @@ minimumReleaseAge: 10080
 # Exceptions to the 7-day wait: one security fix each, exact version only.
 # Remove each on its date, when it has waited 7 days anyway.
 minimumReleaseAgeExclude:
+  - tar@8.0.4 # remove on 2026-12-06 (six HIGH advisories on every tar 7.x; the fix is tar 8 (G's OK, 2026-12-02))
   - cross-spawn@7.1.2 # remove on 2026-12-06 (GHSA-ghv9-86vm-4v8m, below)
 trustPolicy: no-downgrade
 
 # Security floors for transitive dependencies: each names its advisory.
 overrides:
+  # six HIGH advisories on every tar 7.x; the fix is tar 8 (G's OK, 2026-12-02). Only @vercel/nft's @mapbox/node-pre-gyp (build only) pulls tar; drop once it accepts tar 8.
+  'tar@<8.0.0': 8.0.4
   # GHSA-ghv9-86vm-4v8m (Windows only), through @nuxt/eslint's config inspector (lint only).
   'cross-spawn@>=7.0.0 <7.1.0': 7.1.2
 
