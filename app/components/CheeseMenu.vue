@@ -1,13 +1,16 @@
 <script setup lang="ts">
 // The family, folded into the app's own header: the Powered by Cheese mark,
-// which opens a pull-down with the way home, every app in the family, and
-// the account slot (CheeseSignIn, or whatever the app puts there). It
-// replaces CheeseBar: an app places it at the start of its header, so each
-// app has one header instead of two stacked bars.
+// which opens a pull-down with the way home, every app in the family, the
+// shared Terms, Privacy, Content policy and Contact pages, and the account
+// slot (CheeseSignIn, or whatever the app puts there). It replaces
+// CheeseBar: an app places it at the start of its header, so each app has
+// one header instead of two stacked bars.
 //   <CheeseMenu><template #account><CheeseSignIn ... /></template></CheeseMenu>
 // `align` picks the side the pull-down lines up with ('start' by default,
 // for a menu at the left of a header). `label` shows "Powered by Cheese"
 // beside the mark, for a header with room (the home site).
+import { LEGAL_LINKS } from '../utils/family'
+
 const props = withDefaults(defineProps<{ align?: 'start' | 'end', label?: boolean }>(), { align: 'start', label: false })
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
@@ -87,6 +90,9 @@ defineExpose({ open })
           </a>
           <p class="head">All apps</p>
           <CheeseAppList :dark="dark" />
+          <nav class="legal" aria-label="Powered by Cheese policies">
+            <a v-for="l in LEGAL_LINKS" :key="l.path" :href="`${cheese.home}${l.path}`">{{ l.label }}</a>
+          </nav>
           <div v-if="slots.account" class="account">
             <slot name="account" />
           </div>
@@ -116,6 +122,9 @@ defineExpose({ open })
 .home { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; color: var(--cheese-gold); text-decoration: none; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
 .home:hover { background: var(--cheese-hover); }
 .head { margin: 4px 8px 2px; padding-top: 6px; border-top: 1px solid var(--cheese-rule); color: var(--cheese-quiet); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.legal { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; padding: 8px 8px 4px; border-top: 1px solid var(--cheese-rule); font-size: 12px; }
+.legal a { color: var(--cheese-quiet); text-decoration: none; }
+.legal a:hover { color: var(--cheese-ink); text-decoration: underline; }
 .account { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; padding: 8px 8px 4px; border-top: 1px solid var(--cheese-rule); }
 /* The pull-down has room for CheeseSignIn's full label, even on a phone. */
 .account :deep(.long) { display: inline; }
@@ -125,5 +134,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--cheese-gold); o
 @media (pointer: coarse) {
   .trigger { box-sizing: border-box; min-width: 44px; height: 44px; justify-content: center; }
   .home { box-sizing: border-box; min-height: 44px; }
+  .legal { row-gap: 0; padding-top: 0; padding-bottom: 0; }
+  .legal a { display: inline-flex; align-items: center; box-sizing: border-box; min-width: 44px; min-height: 44px; }
 }
 </style>

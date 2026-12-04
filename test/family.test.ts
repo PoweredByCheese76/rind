@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FAMILY, mergeApps } from '../app/utils/family'
+import { FAMILY, LEGAL_LINKS, mergeApps } from '../app/utils/family'
 import { MOTIFS } from '../app/utils/motifs'
 
 describe('mergeApps', () => {
@@ -30,5 +30,11 @@ describe('family', () => {
   })
   it('uses lowercase repository names', () => {
     for (const a of FAMILY) expect(a.app).toBe(a.app.toLowerCase())
+  })
+})
+
+describe('LEGAL_LINKS', () => {
+  it('names every shared page the home site serves, once', () => {
+    expect(LEGAL_LINKS.map(l => l.path)).toEqual(['/legal/terms', '/legal/privacy', '/legal/content', '/contact'])
   })
 })
