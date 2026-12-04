@@ -5,12 +5,14 @@ keeps its own pages, colours and layout; Rind adds what they share around the ed
 
 - **CheeseMenu**: the Powered by Cheese mark, placed at the start of the app's own header.
   Clicking it opens a pull-down with the home link, every app in the family with its status
-  (read from the home page's `/apps.json`, falling back to `app/utils/family.ts`), and an
-  account slot. One header per app, not a family bar stacked above the app's.
+  (read from the home page's `/apps.json`, falling back to `app/utils/family.ts`), the
+  shared Terms, Privacy, Content policy and Contact pages on poweredbycheese.com
+  (`LEGAL_LINKS`), and an account slot. One header per app, not a family bar stacked above the app's.
 - **CheeseBar** and **CheeseSwitcher**: the older separate family bar. Kept so an app on an
   older pin keeps building; new work uses CheeseMenu.
-- **CheeseFooter**: Terms, Privacy, Content policy and Contact, all on poweredbycheese.com,
-  after any links the app adds.
+- **CheeseFooter**: the same shared links as a footer, after any links the app adds. The
+  family apps dropped it in v1.0.4 (G: the apps' own pages already say enough at the
+  bottom; the menu carries the shared links); kept so an older pin keeps building.
 - **CheeseSignIn**: "Continue with Cheese ID" or the signed-in name.
 - **CheeseBadge**: an app's signature cheese drawn in its accent.
 
@@ -39,7 +41,7 @@ export default defineAppConfig({
 })
 ```
 
-Then put the menu in the app's own header, before its logo, and the footer after its pages:
+Then put the menu in the app's own header, before its logo:
 
 ```vue
 <header class="app-header">
@@ -50,7 +52,6 @@ Then put the menu in the app's own header, before its logo, and the footer after
   ...
 </header>
 <slot />
-<CheeseFooter><NuxtLink to="/help">Help</NuxtLink></CheeseFooter>
 ```
 
 **Content Security Policy:** the menu fetches `https://poweredbycheese.com/apps.json`, so

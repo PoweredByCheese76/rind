@@ -1,21 +1,19 @@
 <script setup lang="ts">
 // The family footer: home and the shared pages on poweredbycheese.com.
 // The default slot adds the app's own links (Help, Pricing, ...) before them.
+// The family apps no longer use it (CheeseMenu's pull-down carries the same
+// links); it stays so an app on an older pin keeps building.
+import { LEGAL_LINKS } from '../utils/family'
+
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
-const links = [
-  ['Terms', '/legal/terms'],
-  ['Privacy', '/legal/privacy'],
-  ['Content policy', '/legal/content'],
-  ['Contact', '/contact'],
-] as const
 </script>
 
 <template>
   <footer class="cheese-footer" :class="{ 'cheese-dark': dark }">
     <nav aria-label="Powered by Cheese">
       <slot />
-      <a v-for="[label, path] in links" :key="path" :href="`${cheese.home}${path}`">{{ label }}</a>
+      <a v-for="l in LEGAL_LINKS" :key="l.path" :href="`${cheese.home}${l.path}`">{{ l.label }}</a>
     </nav>
     <a class="family" :href="cheese.home">Powered by Cheese</a>
   </footer>

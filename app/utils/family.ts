@@ -32,3 +32,12 @@ export function mergeApps(listed: ListedApp[] | null, home: string): FamilyApp[]
     return [{ motif: 'board' as CheeseMotif, accent: { light: '#8a5a00', dark: '#f5c04a' }, ...known, app: l.app.toLowerCase(), name: l.name, url, status: l.status }]
   })
 }
+
+// The shared pages on the home site, linked from CheeseMenu's pull-down (and
+// CheeseFooter): every app's Terms, Privacy, Content policy and Contact.
+export const LEGAL_LINKS = [
+  { label: 'Terms', path: '/legal/terms' },
+  { label: 'Privacy', path: '/legal/privacy' },
+  { label: 'Content policy', path: '/legal/content' },
+  { label: 'Contact', path: '/contact' },
+] as const
