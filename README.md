@@ -3,10 +3,12 @@
 The Powered by Cheese family layer. Every app on [poweredbycheese.com](https://poweredbycheese.com)
 keeps its own pages, colours and layout; Rind adds what they share around the edges:
 
-- **CheeseBar**: a slim bar at the top with the Powered by Cheese home link, the app's
-  cheese badge and name, the app switcher, and an account slot.
-- **CheeseSwitcher**: every app in the family, with its status, read from the home page's
-  `/apps.json` (falls back to the list in `app/utils/family.ts`).
+- **CheeseMenu**: the Powered by Cheese mark, placed at the start of the app's own header.
+  Clicking it opens a pull-down with the home link, every app in the family with its status
+  (read from the home page's `/apps.json`, falling back to `app/utils/family.ts`), and an
+  account slot. One header per app, not a family bar stacked above the app's.
+- **CheeseBar** and **CheeseSwitcher**: the older separate family bar. Kept so an app on an
+  older pin keeps building; new work uses CheeseMenu.
 - **CheeseFooter**: Terms, Privacy, Content policy and Contact, all on poweredbycheese.com,
   after any links the app adds.
 - **CheeseSignIn**: "Continue with Cheese ID" or the signed-in name.
@@ -37,17 +39,21 @@ export default defineAppConfig({
 })
 ```
 
-Then place the parts in the app's layout:
+Then put the menu in the app's own header, before its logo, and the footer after its pages:
 
 ```vue
-<CheeseBar>
-  <template #account><CheeseSignIn :user="me" sign-in-to="/login" account-to="/settings" /></template>
-</CheeseBar>
+<header class="app-header">
+  <CheeseMenu>
+    <template #account><CheeseSignIn :user="me" sign-in-to="/login" account-to="/settings" /></template>
+  </CheeseMenu>
+  <AppLogo />
+  ...
+</header>
 <slot />
 <CheeseFooter><NuxtLink to="/help">Help</NuxtLink></CheeseFooter>
 ```
 
-**Content Security Policy:** the switcher fetches `https://poweredbycheese.com/apps.json`, so
+**Content Security Policy:** the menu fetches `https://poweredbycheese.com/apps.json`, so
 add `https://poweredbycheese.com` to the app's `connect-src`. The home page answers it with
 `Access-Control-Allow-Origin`, so the browser lets any app read it; if the fetch fails, the
 switcher shows the list in `app/utils/family.ts`.

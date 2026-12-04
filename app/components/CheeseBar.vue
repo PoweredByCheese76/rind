@@ -2,22 +2,25 @@
 // The family bar, above an app's own header: home to poweredbycheese.com,
 // this app's cheese and name, the app switcher, and the account slot
 // (CheeseSignIn by default; an app may put its own account menu there).
+// The home site itself (no `app` in its config) shows the home link alone.
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
 const color = computed(() => dark.value ? cheese.accent.dark : cheese.accent.light)
 </script>
 
 <template>
-  <div class="cheese-bar" :class="{ 'cheese-dark': dark }">
+  <div class="cheese-bar" :class="{ 'cheese-dark': dark, 'cheese-home': !cheese.app }">
     <a class="home" :href="cheese.home">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1.5 12.5 8 3.5l6.5 9z" /><circle cx="7" cy="10" r="1.2" class="hole" /><circle cx="10" cy="10.8" r=".9" class="hole" /></svg>
       <span>Powered by Cheese</span>
     </a>
-    <span class="sep" aria-hidden="true" />
-    <span class="app">
-      <CheeseBadge :motif="cheese.motif" :color="color" :size="22" />
-      <span class="name">{{ cheese.name }}</span>
-    </span>
+    <template v-if="cheese.app">
+      <span class="sep" aria-hidden="true" />
+      <span class="app">
+        <CheeseBadge :motif="cheese.motif" :color="color" :size="22" />
+        <span class="name">{{ cheese.name }}</span>
+      </span>
+    </template>
     <span class="grow" />
     <CheeseSwitcher :dark="dark" />
     <slot name="account" />
@@ -40,7 +43,7 @@ const color = computed(() => dark.value ? cheese.accent.dark : cheese.accent.lig
 .name { font: 600 16px/1 var(--cheese-font-display); }
 .grow { flex: 1; }
 a:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; border-radius: 4px; }
-@media (max-width: 480px) { .home span, .sep { display: none; } }
+@media (max-width: 480px) { .cheese-bar:not(.cheese-home) .home span, .sep { display: none; } }
 /* Apple's HIG: 44x44pt touch targets. The controls grow, so the bar drops its own padding. */
 @media (pointer: coarse) {
   .cheese-bar { padding-top: 0; padding-bottom: 0; }
