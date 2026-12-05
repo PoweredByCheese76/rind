@@ -59,7 +59,7 @@ defineExpose({ open })
 <template>
   <div ref="root" class="cheese-popover" :class="{ 'cheese-dark': dark }">
     <button
-      type="button" class="trigger" :aria-expanded="open" :aria-controls="id"
+      type="button" class="ch-trigger" :aria-expanded="open" :aria-controls="id"
       :aria-label="label" :title="label" @click="open = !open"
     >
       <slot name="trigger" :open="open" />
@@ -79,12 +79,12 @@ defineExpose({ open })
 
 <style scoped>
 .cheese-popover { position: relative; flex: none; display: flex; }
-.trigger {
+.ch-trigger {
   box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0; margin: 0;
   font: inherit; color: var(--cheese-gold); background: none; border: 0; border-radius: 10px; cursor: pointer;
 }
-.trigger:hover, .trigger[aria-expanded="true"] { background: var(--cheese-hover); }
-.trigger:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
+.ch-trigger:hover, .ch-trigger[aria-expanded="true"] { background: var(--cheese-hover); }
+.ch-trigger:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 .cheese-popover-panel {
   position: fixed; z-index: 2147483000; box-sizing: border-box;
   max-width: calc(100vw - 16px); overflow-y: auto; padding: 8px; text-align: left;
@@ -92,5 +92,5 @@ defineExpose({ open })
   background: var(--cheese-paper); color: var(--cheese-ink); border: 1px solid var(--cheese-rule); border-radius: 14px;
   box-shadow: 0 12px 32px rgb(0 0 0 / .18);
 }
-@media (pointer: coarse) { .trigger { min-width: 44px; height: 44px; } }
+@media (pointer: coarse) { .ch-trigger { min-width: 44px; height: 44px; } }
 </style>

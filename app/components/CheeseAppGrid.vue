@@ -12,20 +12,20 @@ const { cheese } = useAppConfig()
       </svg>
     </template>
     <template #default="{ dark }">
-      <a class="home" :href="cheese.home">
+      <a class="ch-home" :href="cheese.home">
         <CheeseMark :size="16" />
         <span>Powered by Cheese</span>
       </a>
-      <div class="apps"><CheeseAppList :dark="dark" /></div>
+      <div class="ch-apps"><CheeseAppList :dark="dark" /></div>
     </template>
   </CheesePopover>
 </template>
 
 <style scoped>
 svg { fill: currentColor; }
-.home { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 8px; color: var(--cheese-gold); text-decoration: none; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
-.home:hover { background: var(--cheese-hover); }
-.home:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
-.apps { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--cheese-rule); }
-@media (pointer: coarse) { .home { min-height: 44px; } }
+.ch-home { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 8px; color: var(--cheese-gold); text-decoration: none; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.ch-home:hover { background: var(--cheese-hover); }
+.ch-home:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
+.ch-apps { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--cheese-rule); }
+@media (pointer: coarse) { .ch-home { min-height: 44px; } }
 </style>
