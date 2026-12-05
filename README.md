@@ -8,7 +8,12 @@ keeps its own pages, colours and layout; Rind adds what they share around the ed
   back to `app/utils/family.ts`), then the app's cheese and name. Middle: the app's own
   sections. Right edge: the app's own tools and the person (**CheeseAccount**: who they are,
   the shared account page on poweredbycheese.com, this app's settings, the light/dark choice,
-  the shared Terms, Privacy, Content policy and Contact pages, Sign out).
+  the shared Terms, Privacy, Content policy and Contact pages, Sign out). For Powered by
+  Cheese admins (Cheese ID's `pbc_admins` group) it also links the shared admin,
+  admin.poweredbycheese.com (`cheese.admin`): shown when the app passes `admin` (from its
+  token's `groups` claim) or when the admin app's `/api/whoami` says so for this browser
+  (**useCheeseAdmin**, asked once every 10 minutes per app; the admin app must answer the app's
+  origin with CORS and credentials).
 - **useCheeseTheme**: the light/dark/auto choice, kept in one cookie on poweredbycheese.com so
   it follows the person from app to app. Rind keeps the choice; the app applies it (`@theme`).
 - **CheeseMenu**: the older pull-down from the Powered by Cheese mark (home, all apps, policies,

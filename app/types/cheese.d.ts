@@ -21,6 +21,8 @@ declare global {
     home: string
     /** Where the app switcher reads the list of apps (served by the home page). */
     appsUrl: string
+    /** The Powered by Cheese admin, offered in the account menu to admins; '' never offers it. */
+    admin: string
   }
 }
 

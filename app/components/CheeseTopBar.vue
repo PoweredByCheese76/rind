@@ -28,6 +28,8 @@ defineProps<{
   to?: string
   /** Keep the sections on a phone, in a row of their own under the bar. */
   phoneNav?: boolean
+  /** True when the app already knows this person is a Powered by Cheese admin (CheeseAccount). */
+  admin?: boolean
 }>()
 defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
 defineSlots<{ default?: () => unknown, center?: () => unknown, tools?: () => unknown, menu?: () => unknown, brand?: () => unknown }>()
@@ -51,7 +53,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
     <span v-else class="ch-sections" />
     <div v-if="$slots.tools" class="ch-tools"><slot name="tools" /></div>
     <CheeseAccount
-      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn" :local-account="localAccount"
+      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn" :local-account="localAccount" :admin="admin"
       @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out')" @theme="$emit('theme', $event)"
     >
       <slot name="menu" />

@@ -9,6 +9,9 @@
 // live (a route, or leave it out and listen for `sign-in` / `settings`), and
 // what signing out does (`sign-out`). `theme` is emitted when the person
 // picks one, and once on load when a choice was saved in another app.
+// Admins also get "Powered by Cheese admin": shown when the app says so
+// (`admin`, from its Cheese ID groups claim) or the admin app does
+// (useCheeseAdmin), in every app, signed in here or not.
 import { LEGAL_LINKS } from '../utils/family'
 import { THEMES, type CheeseTheme } from '../utils/theme'
 
@@ -22,12 +25,16 @@ const props = defineProps<{
   noSignIn?: boolean
   /** For an app whose accounts are its own, not Cheese ID: plain "Sign in", and no link to the shared account page. */
   localAccount?: boolean
+  /** True when the app already knows this person is a Powered by Cheese admin. */
+  admin?: boolean
 }>()
 const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
 const { cheese } = useAppConfig()
 const { theme, set } = useCheeseTheme(t => emit('theme', t))
 const initial = computed(() => props.user?.name.trim().charAt(0).toUpperCase() || '?')
 const NuxtLink = resolveComponent('NuxtLink')
+const adminHere = useCheeseAdmin()
+const showAdmin = computed(() => !!cheese.admin && (props.admin || adminHere.value))
 </script>
 
 <template>
@@ -55,6 +62,7 @@ const NuxtLink = resolveComponent('NuxtLink')
         <span>{{ cheese.name }} settings</span><small>this app</small>
       </component>
       <slot />
+      <a v-if="showAdmin" class="ch-row" :href="cheese.admin"><span>Powered by Cheese admin</span><small>all apps</small></a>
       <div v-if="cheese.scheme === 'both'" class="ch-row ch-theme" role="group" aria-label="Appearance">
         <span>Appearance</span>
         <span class="ch-seg">
@@ -89,7 +97,7 @@ small { color: var(--cheese-quiet); font-size: 12px; font-weight: 500; overflow:
   box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 0 8px;
   font: inherit; color: var(--cheese-ink); background: none; border: 0; border-radius: 8px; text-align: left; text-decoration: none; cursor: pointer;
 }
-a.row:hover, button.row:hover, .ch-group :slotted(a:hover), .ch-group :slotted(button:hover) { background: var(--cheese-hover); }
+a.ch-row:hover, button.ch-row:hover, .ch-group :slotted(a:hover), .ch-group :slotted(button:hover) { background: var(--cheese-hover); }
 .ch-theme { cursor: default; }
 .ch-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--cheese-hover); }
 .ch-seg button { min-height: 28px; margin: 0; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--cheese-quiet); background: none; border: 0; border-radius: 7px; cursor: pointer; }
