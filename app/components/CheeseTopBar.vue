@@ -86,5 +86,5 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
   .ch-brand { margin-right: 4px; font-size: 17px; overflow: hidden; }
   .ch-brand span { overflow: hidden; text-overflow: ellipsis; }
 }
-@media (pointer: coarse) { .ch-sections :slotted(a), .ch-sections :slotted(button) { min-height: 44px; } }
+@media (pointer: coarse) { .ch-brand, .ch-sections :slotted(a), .ch-sections :slotted(button) { box-sizing: border-box; min-height: 44px; } }
 </style>
