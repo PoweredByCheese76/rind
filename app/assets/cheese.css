@@ -1,6 +1,7 @@
 /* Rind's own tokens. Prefixed --cheese-* and used only by Rind's components,
    so an app's styles (Nuxt UI, Tailwind or plain CSS) are never touched. */
 :root {
+  --cheese-accent: var(--cheese-accent-light, var(--cheese-gold));
   --cheese-gold: #8a5a00;
   --cheese-gold-soft: #fff1c9;
   --cheese-paper: #ffffff;
@@ -20,4 +21,32 @@
   --cheese-quiet: #a39f94;
   --cheese-rule: #2f2d29;
   --cheese-hover: #2a2925;
+}
+/* The top bar is in the page the server sends, so it must be dark before any
+   script runs: `cheese-auto` (an app whose scheme is 'both') follows the same
+   signs useCheeseDark reads, in CSS. The app's accent comes as a light and a
+   dark value; the bar uses the one that fits. */
+.cheese-auto { --cheese-accent: var(--cheese-accent-light); }
+.cheese-dark { --cheese-accent: var(--cheese-accent-dark, var(--cheese-accent-light)); }
+:root.dark .cheese-auto, :root[data-theme="dark"] .cheese-auto {
+  --cheese-gold: #f5c04a;
+  --cheese-gold-soft: #3a2f12;
+  --cheese-paper: #1c1b19;
+  --cheese-ink: #eeeae0;
+  --cheese-quiet: #a39f94;
+  --cheese-rule: #2f2d29;
+  --cheese-hover: #2a2925;
+  --cheese-accent: var(--cheese-accent-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light, [data-theme="light"]) .cheese-auto {
+    --cheese-gold: #f5c04a;
+    --cheese-gold-soft: #3a2f12;
+    --cheese-paper: #1c1b19;
+    --cheese-ink: #eeeae0;
+    --cheese-quiet: #a39f94;
+    --cheese-rule: #2f2d29;
+    --cheese-hover: #2a2925;
+    --cheese-accent: var(--cheese-accent-dark);
+  }
 }
