@@ -2,7 +2,8 @@
 // The one bar every app in the family shares, so moving between apps feels
 // like moving between rooms of one house. Left edge: the app grid, then this
 // app's cheese and name. Middle: the app's own sections (default slot).
-// Right edge: the app's own tools (#tools: search, a bell) and the person
+// (An app whose middle is not a list of sections, such as a chart's symbol
+// and price, fills #center instead, unstyled.) Right edge: the app's own tools (#tools: search, a bell) and the person
 // (CheeseAccount: profile, settings, appearance, sign out). The bar looks
 // and measures the same everywhere; an app shows through in its accent line,
 // its name and what it puts in the slots.
@@ -28,7 +29,7 @@ defineProps<{
   phoneNav?: boolean
 }>()
 defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
-defineSlots<{ default?: () => unknown, tools?: () => unknown, menu?: () => unknown, brand?: () => unknown }>()
+defineSlots<{ default?: () => unknown, center?: () => unknown, tools?: () => unknown, menu?: () => unknown, brand?: () => unknown }>()
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
 // Both accents go to CSS, which picks one (cheese.css): right in the server's render, before any script.
@@ -45,6 +46,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
       </NuxtLink>
     </slot>
     <nav v-if="$slots.default" class="ch-sections" :aria-label="`${cheese.name} sections`"><slot /></nav>
+    <div v-else-if="$slots.center" class="ch-center"><slot name="center" /></div>
     <span v-else class="ch-sections" />
     <div v-if="$slots.tools" class="ch-tools"><slot name="tools" /></div>
     <CheeseAccount
@@ -70,6 +72,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
 }
 .ch-sections :slotted(a:hover), .ch-sections :slotted(button:hover) { color: var(--cheese-ink); background: var(--cheese-hover); }
 .ch-sections :slotted([aria-current="page"]), .ch-sections :slotted(.on), .ch-sections :slotted(.router-link-exact-active) { color: var(--cheese-ink); font-weight: 600; background: var(--cheese-hover); box-shadow: inset 0 -2px 0 var(--cheese-accent); }
+.ch-center { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .ch-tools { display: flex; align-items: center; gap: 4px; flex: none; color: var(--cheese-ink); }
 .ch-brand:focus-visible, .ch-sections :slotted(:focus-visible) { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 @media (max-width: 719px) {

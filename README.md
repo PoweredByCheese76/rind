@@ -59,7 +59,8 @@ Then make the bar the app's header:
 
 `user` is `{ name, email? }` or null. Links in the default slot are the app's sections
 (`aria-current="page"` or class `on` marks the current one); below 720px they are hidden
-unless `phone-nav`, since apps keep their own phone tab bar. `#tools` sits before the
+unless `phone-nav`, since apps keep their own phone tab bar. `#center` replaces the sections with free-form content (a chart's
+symbol and price). `#tools` sits before the
 avatar, `#menu` adds rows to the account menu. An app without routes leaves out
 `sign-in-to` / `settings-to` and listens for `@sign-in` / `@settings` (with the `settings`
 prop). `no-sign-in` is for an app with no accounts. `@theme` gives `'light'`,
