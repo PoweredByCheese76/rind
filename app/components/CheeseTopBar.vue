@@ -1,0 +1,80 @@
+<script setup lang="ts">
+// The one bar every app in the family shares, so moving between apps feels
+// like moving between rooms of one house. Left edge: the app grid, then this
+// app's cheese and name. Middle: the app's own sections (default slot).
+// Right edge: the app's own tools (#tools: search, a bell) and the person
+// (CheeseAccount: profile, settings, appearance, sign out). The bar looks
+// and measures the same everywhere; an app shows through in its accent line,
+// its name and what it puts in the slots.
+//   <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" @sign-out="signOut" @theme="apply">
+//     <NuxtLink to="/">Overview</NuxtLink> ...
+//     <template #tools><AppBell /></template>
+//   </CheeseTopBar>
+// Links in the default slot are styled as sections; aria-current="page" (or
+// NuxtLink's active class) marks the one the person is in. Below 720px the
+// sections are hidden unless `phone-nav`: apps keep their own phone tab bar.
+import type { CheeseTheme } from '../utils/theme'
+
+defineProps<{
+  user?: { name: string, email?: string } | null
+  signInTo?: string
+  settingsTo?: string
+  settings?: boolean
+  noSignIn?: boolean
+  /** Where the name leads; '/' by default. */
+  to?: string
+  /** Keep the sections in the bar on a phone (scrolling sideways). */
+  phoneNav?: boolean
+}>()
+defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
+defineSlots<{ default?: () => unknown, tools?: () => unknown, menu?: () => unknown, brand?: () => unknown }>()
+const { cheese } = useAppConfig()
+const dark = useCheeseDark()
+const accent = computed(() => (dark.value ? cheese.accent.dark : cheese.accent.light))
+</script>
+
+<template>
+  <header class="cheese-topbar" :class="{ 'cheese-dark': dark, 'phone-nav': phoneNav }" :style="{ '--cheese-accent': accent }">
+    <CheeseAppGrid />
+    <slot name="brand">
+      <NuxtLink class="brand" :to="to ?? '/'">
+        <CheeseBadge :motif="cheese.motif" :color="accent" :size="26" />
+        <span>{{ cheese.name }}</span>
+      </NuxtLink>
+    </slot>
+    <nav v-if="$slots.default" class="sections" :aria-label="`${cheese.name} sections`"><slot /></nav>
+    <span v-else class="sections" />
+    <div v-if="$slots.tools" class="tools"><slot name="tools" /></div>
+    <CheeseAccount
+      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn"
+      @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out')" @theme="$emit('theme', $event)"
+    >
+      <slot name="menu" />
+    </CheeseAccount>
+  </header>
+</template>
+
+<style scoped>
+.cheese-topbar {
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 12px;
+  font: 500 14px/1.4 var(--cheese-font-body); color: var(--cheese-ink); background: var(--cheese-paper);
+  border-bottom: 2px solid var(--cheese-accent);
+}
+.brand { display: flex; align-items: center; gap: 8px; margin-right: 12px; color: var(--cheese-ink); text-decoration: none; font: 600 18px/1 var(--cheese-font-display); white-space: nowrap; }
+.sections { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.sections :slotted(a), .sections :slotted(button) {
+  box-sizing: border-box; display: flex; align-items: center; flex: none; min-height: 36px; margin: 0; padding: 0 12px;
+  font: inherit; color: var(--cheese-quiet); background: none; border: 0; border-radius: 8px; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.sections :slotted(a:hover), .sections :slotted(button:hover) { color: var(--cheese-ink); background: var(--cheese-hover); }
+.sections :slotted([aria-current="page"]), .sections :slotted(.on) { color: var(--cheese-ink); font-weight: 600; background: var(--cheese-hover); box-shadow: inset 0 -2px 0 var(--cheese-accent); }
+.tools { display: flex; align-items: center; gap: 4px; flex: none; color: var(--cheese-ink); }
+.brand:focus-visible, .sections :slotted(:focus-visible) { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
+@media (max-width: 719px) {
+  .cheese-topbar { gap: 4px; padding: 0 6px; }
+  .cheese-topbar:not(.phone-nav) .sections :slotted(*) { display: none; }
+  .brand { margin-right: 4px; font-size: 17px; overflow: hidden; }
+  .brand span { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (pointer: coarse) { .sections :slotted(a), .sections :slotted(button) { min-height: 44px; } }
+</style>
