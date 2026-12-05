@@ -9,5 +9,6 @@ export default defineAppConfig({
     scheme: 'both',
     home: 'https://poweredbycheese.com',
     appsUrl: 'https://poweredbycheese.com/apps.json',
+    admin: 'https://admin.poweredbycheese.com',
   },
 })
