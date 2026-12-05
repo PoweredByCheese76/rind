@@ -20,6 +20,8 @@ const props = defineProps<{
   settings?: boolean
   /** For an app with no sign-in at all: the menu keeps appearance and policies. */
   noSignIn?: boolean
+  /** For an app whose accounts are its own, not Cheese ID: plain "Sign in", and no link to the shared account page. */
+  localAccount?: boolean
 }>()
 const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
 const { cheese } = useAppConfig()
@@ -36,16 +38,16 @@ const NuxtLink = resolveComponent('NuxtLink')
     </template>
     <div v-if="user" class="ch-who">
       <span class="ch-avatar ch-big" aria-hidden="true">{{ initial }}</span>
-      <span class="ch-names"><strong>{{ user.name }}</strong><small>{{ user.email ? `Cheese ID · ${user.email}` : 'Cheese ID' }}</small></span>
+      <span class="ch-names"><strong>{{ user.name }}</strong><small v-if="!localAccount || user.email">{{ [localAccount ? '' : 'Cheese ID', user.email].filter(Boolean).join(' · ') }}</small></span>
     </div>
     <component
       :is="signInTo ? NuxtLink : 'button'" v-else-if="!noSignIn" class="ch-signin"
       :to="signInTo" :type="signInTo ? undefined : 'button'" @click="emit('sign-in')"
     >
-      Continue with Cheese ID
+      {{ localAccount ? 'Sign in' : 'Continue with Cheese ID' }}
     </component>
     <div class="ch-group">
-      <a v-if="user" class="ch-row" :href="`${cheese.home}/account`">Profile and account</a>
+      <a v-if="user && !localAccount" class="ch-row" :href="`${cheese.home}/account`">Profile and account</a>
       <component
         :is="settingsTo ? NuxtLink : 'button'" v-if="user && (settingsTo || settings)" class="ch-row"
         :to="settingsTo" :type="settingsTo ? undefined : 'button'" @click="emit('settings')"

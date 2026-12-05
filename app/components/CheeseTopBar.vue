@@ -23,6 +23,7 @@ defineProps<{
   settingsTo?: string
   settings?: boolean
   noSignIn?: boolean
+  localAccount?: boolean
   /** Where the name leads; '/' by default. */
   to?: string
   /** Keep the sections on a phone, in a row of their own under the bar. */
@@ -50,7 +51,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
     <span v-else class="ch-sections" />
     <div v-if="$slots.tools" class="ch-tools"><slot name="tools" /></div>
     <CheeseAccount
-      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn"
+      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn" :local-account="localAccount"
       @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out')" @theme="$emit('theme', $event)"
     >
       <slot name="menu" />

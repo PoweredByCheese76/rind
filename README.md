@@ -63,7 +63,8 @@ unless `phone-nav`, since apps keep their own phone tab bar. `#center` replaces 
 symbol and price). `#tools` sits before the
 avatar, `#menu` adds rows to the account menu. An app without routes leaves out
 `sign-in-to` / `settings-to` and listens for `@sign-in` / `@settings` (with the `settings`
-prop). `no-sign-in` is for an app with no accounts. `@theme` gives `'light'`,
+prop). `no-sign-in` is for an app with no accounts, `local-account` for one whose accounts are
+its own rather than Cheese ID. `@theme` gives `'light'`,
 `'dark'` or `'system'` when the person picks one, and on load when one was saved in
 another app; an app pinned to one scheme gets no appearance row.
 
