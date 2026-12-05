@@ -2,7 +2,7 @@
   "name": "@poweredbycheese/rind",
   "private": true,
   "type": "module",
-  "description": "The Powered by Cheese family layer: the bar, app switcher, footer and sign-in button every app shares.",
+  "description": "The Powered by Cheese family layer: the top bar, app grid, account menu and shared theme every app uses.",
   "main": "./nuxt.config.ts",
   "packageManager": "pnpm@10.34.5",
   "engines": {

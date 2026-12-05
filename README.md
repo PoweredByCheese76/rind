@@ -3,11 +3,16 @@
 The Powered by Cheese family layer. Every app on [poweredbycheese.com](https://poweredbycheese.com)
 keeps its own pages, colours and layout; Rind adds what they share around the edges:
 
-- **CheeseMenu**: the Powered by Cheese mark, placed at the start of the app's own header.
-  Clicking it opens a pull-down with the home link, every app in the family with its status
-  (read from the home page's `/apps.json`, falling back to `app/utils/family.ts`), the
-  shared Terms, Privacy, Content policy and Contact pages on poweredbycheese.com
-  (`LEGAL_LINKS`), and an account slot. One header per app, not a family bar stacked above the app's.
+- **CheeseTopBar**: the one bar every app shares. Left edge: the app grid (**CheeseAppGrid**:
+  every app in the family with its status, read from the home page's `/apps.json`, falling
+  back to `app/utils/family.ts`), then the app's cheese and name. Middle: the app's own
+  sections. Right edge: the app's own tools and the person (**CheeseAccount**: who they are,
+  the shared account page on poweredbycheese.com, this app's settings, the light/dark choice,
+  the shared Terms, Privacy, Content policy and Contact pages, Sign out).
+- **useCheeseTheme**: the light/dark/auto choice, kept in one cookie on poweredbycheese.com so
+  it follows the person from app to app. Rind keeps the choice; the app applies it (`@theme`).
+- **CheeseMenu**: the older pull-down from the Powered by Cheese mark (home, all apps, policies,
+  an account slot). Kept so an app on an older pin keeps building; new work uses CheeseTopBar.
 - **CheeseBar** and **CheeseSwitcher**: the older separate family bar. Kept so an app on an
   older pin keeps building; new work uses CheeseMenu.
 - **CheeseFooter**: the same shared links as a footer, after any links the app adds. The
@@ -41,20 +46,27 @@ export default defineAppConfig({
 })
 ```
 
-Then put the menu in the app's own header, before its logo:
+Then make the bar the app's header:
 
 ```vue
-<header class="app-header">
-  <CheeseMenu>
-    <template #account><CheeseSignIn :user="me" sign-in-to="/login" account-to="/settings" /></template>
-  </CheeseMenu>
-  <AppLogo />
-  ...
-</header>
+<CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" @sign-out="signOut" @theme="applyTheme">
+  <NuxtLink to="/">Overview</NuxtLink>
+  <NuxtLink to="/accounts">Accounts</NuxtLink>
+  <template #tools><AppBell /></template>
+</CheeseTopBar>
 <slot />
 ```
 
-**Content Security Policy:** the menu fetches `https://poweredbycheese.com/apps.json`, so
+`user` is `{ name, email? }` or null. Links in the default slot are the app's sections
+(`aria-current="page"` or class `on` marks the current one); below 720px they are hidden
+unless `phone-nav`, since apps keep their own phone tab bar. `#tools` sits before the
+avatar, `#menu` adds rows to the account menu. An app without routes leaves out
+`sign-in-to` / `settings-to` and listens for `@sign-in` / `@settings` (with the `settings`
+prop). `no-sign-in` is for an app with no accounts. `@theme` gives `'light'`,
+`'dark'` or `'system'` when the person picks one, and on load when one was saved in
+another app; an app pinned to one scheme gets no appearance row.
+
+**Content Security Policy:** the app grid fetches `https://poweredbycheese.com/apps.json`, so
 add `https://poweredbycheese.com` to the app's `connect-src`. The home page answers it with
 `Access-Control-Allow-Origin`, so the browser lets any app read it; if the fetch fails, the
 switcher shows the list in `app/utils/family.ts`.
