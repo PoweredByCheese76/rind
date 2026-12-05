@@ -12,7 +12,8 @@
 //   </CheeseTopBar>
 // Links in the default slot are styled as sections; aria-current="page" (or
 // NuxtLink's active class) marks the one the person is in. Below 720px the
-// sections are hidden unless `phone-nav`: apps keep their own phone tab bar.
+// sections are hidden (apps keep their own phone tab bar) unless `phone-nav`,
+// which gives them a second row under the bar.
 import type { CheeseTheme } from '../utils/theme'
 
 defineProps<{
@@ -23,7 +24,7 @@ defineProps<{
   noSignIn?: boolean
   /** Where the name leads; '/' by default. */
   to?: string
-  /** Keep the sections in the bar on a phone (scrolling sideways). */
+  /** Keep the sections on a phone, in a row of their own under the bar. */
   phoneNav?: boolean
 }>()
 defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
@@ -74,6 +75,10 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
 @media (max-width: 719px) {
   .cheese-topbar { gap: 4px; padding: 0 6px; }
   .cheese-topbar:not(.phone-nav) .ch-sections :slotted(*) { display: none; }
+  /* With phone-nav the sections get a row of their own under the bar, scrolling sideways if they must. */
+  .cheese-topbar.phone-nav { flex-wrap: wrap; }
+  .cheese-topbar.phone-nav .ch-brand { flex: 1; min-width: 0; }
+  .cheese-topbar.phone-nav .ch-sections { order: 9; flex: none; width: 100%; border-top: 1px solid var(--cheese-rule); }
   .ch-brand { margin-right: 4px; font-size: 17px; overflow: hidden; }
   .ch-brand span { overflow: hidden; text-overflow: ellipsis; }
 }
