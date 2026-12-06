@@ -10,13 +10,16 @@
 // what signing out does (`sign-out`). `theme` is emitted when the person
 // picks one, and once on load when a choice was saved in another app.
 // Sign out signs the person out of every app and of Cheese ID
-// (useCheeseSignOut), then emits `sign-out` for the app's own; when they
-// signed out in another app, this one emits `sign-out` on its own.
+// (useCheeseSignOut), then emits `sign-out` with `{ everywhere: true }` for
+// the app's own, whose server then records the sign-out for every device
+// (README, "Signing out everywhere"); when they signed out in another app,
+// this one emits `sign-out` with `{ everywhere: false }` on its own.
 // Admins also get "Powered by Cheese admin": shown when the app says so
 // (`admin`, from its Cheese ID groups claim) or the admin app does
 // (useCheeseAdmin), in every app, signed in here or not.
 import { LEGAL_LINKS } from '../utils/family'
 import { THEMES, type CheeseTheme } from '../utils/theme'
+import type { CheeseSignOut } from '../../shared/utils/sso'
 
 const props = defineProps<{
   user?: { name: string, email?: string } | null
@@ -31,7 +34,7 @@ const props = defineProps<{
   /** True when the app already knows this person is a Powered by Cheese admin. */
   admin?: boolean
 }>()
-const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
+const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [how: CheeseSignOut], 'theme': [theme: CheeseTheme] }>()
 const { cheese } = useAppConfig()
 const { theme, set } = useCheeseTheme(t => emit('theme', t))
 const initial = computed(() => props.user?.name.trim().charAt(0).toUpperCase() || '?')
@@ -42,9 +45,9 @@ const showAdmin = computed(() => !!cheese.admin && (props.admin || adminHere.val
 const signOutEverywhere = useCheeseSignOut()
 function signOut() {
   signOutEverywhere()
-  emit('sign-out')
+  emit('sign-out', { everywhere: true })
 }
-useCheeseSessionGuard(() => props.user, () => emit('sign-out'))
+useCheeseSessionGuard(() => props.user, () => emit('sign-out', { everywhere: false }))
 </script>
 
 <template>

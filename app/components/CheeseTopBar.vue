@@ -16,6 +16,7 @@
 // sections are hidden (apps keep their own phone tab bar) unless `phone-nav`,
 // which gives them a second row under the bar.
 import type { CheeseTheme } from '../utils/theme'
+import type { CheeseSignOut } from '../../shared/utils/sso'
 
 defineProps<{
   user?: { name: string, email?: string } | null
@@ -31,7 +32,7 @@ defineProps<{
   /** True when the app already knows this person is a Powered by Cheese admin (CheeseAccount). */
   admin?: boolean
 }>()
-defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [], 'theme': [theme: CheeseTheme] }>()
+defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [how: CheeseSignOut], 'theme': [theme: CheeseTheme] }>()
 defineSlots<{ default?: () => unknown, center?: () => unknown, tools?: () => unknown, menu?: () => unknown, brand?: () => unknown }>()
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
@@ -54,7 +55,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
     <div v-if="$slots.tools" class="ch-tools"><slot name="tools" /></div>
     <CheeseAccount
       :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn" :local-account="localAccount" :admin="admin"
-      @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out')" @theme="$emit('theme', $event)"
+      @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out', $event)" @theme="$emit('theme', $event)"
     >
       <slot name="menu" />
     </CheeseAccount>

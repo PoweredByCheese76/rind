@@ -149,3 +149,76 @@ export function silentClaim(cookies: string | null | undefined, now = nowSeconds
 export function silentClaimCookie(claim: string, hostname: string): string {
   return cookieString(SILENT, claim, hostname)
 }
+
+/** What CheeseTopBar's `sign-out` says: the person's own Sign out (`everywhere`), or the guard ending a session signed out elsewhere. */
+export interface CheeseSignOut { everywhere: boolean }
+
+// ---- Signing out everywhere (every device): the family's sign-out record.
+//
+// The cookies above reach this browser's apps only. For every device, the
+// app's server records the sign-out with the Powered by Cheese admin
+// (admin.poweredbycheese.com, its server/utils/family.ts), and every app's
+// server reads the record and ends that person's sessions. Each sign-out has a
+// number in order (`seq`): a session keeps the newest number there was when
+// it began (`familyLatest`) and ends when a sign-out for its person comes with
+// a higher one. Its time (`at`) is only for refusing a Cheese ID sign-in whose
+// session began before it (`staleCheeseIdSession`).
+//
+// Server only: FAMILY_TOKEN (shared by the family's apps) and FAMILY_URL
+// (default https://admin.poweredbycheese.com) come from the environment.
+
+export interface FamilySignOut { seq: number, sub: string, at: number }
+
+function familyApi(path: string, init: RequestInit = {}): Promise<Response> | null {
+  const token = process.env.FAMILY_TOKEN || ''
+  if (!token) return null
+  const base = (process.env.FAMILY_URL || 'https://admin.poweredbycheese.com').replace(/\/+$/, '')
+  return fetch(`${base}/api/family/sign-outs${path}`, {
+    ...init,
+    headers: { 'authorization': `Bearer ${token}`, 'accept': 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) },
+    signal: AbortSignal.timeout(5000),
+  })
+}
+
+/** Records that this person (their Cheese ID subject) signed out everywhere. False when it couldn't be recorded. */
+export async function familySignOut(sub: string): Promise<boolean> {
+  const res = await familyApi('', { method: 'POST', body: JSON.stringify({ sub }) })?.catch(() => null)
+  return !!res?.ok
+}
+
+/** The sign-outs after `after`, and the newest number; null when the record can't be reached (or isn't set up). */
+export async function familySignOutsSince(after: number): Promise<{ latest: number, items: FamilySignOut[] } | null> {
+  const res = await familyApi(`?after=${Math.max(0, Math.floor(after))}`)?.catch(() => null)
+  if (!res?.ok) return null
+  return await res.json().catch(() => null) as { latest: number, items: FamilySignOut[] } | null
+}
+
+/**
+ * The newest sign-out number, for a session beginning now to keep; null when
+ * the record can't be reached. Then keep the newest number this server last
+ * read instead (its poller's cursor), never 0: from 0, every sign-out of the
+ * last 35 days would end the new session.
+ */
+export async function familyLatest(): Promise<number | null> {
+  return (await familySignOutsSince(Number.MAX_SAFE_INTEGER))?.latest ?? null
+}
+
+/** This person's last sign-out everywhere, or null for none; undefined when the record can't be reached. */
+export async function familyLastSignOut(sub: string): Promise<FamilySignOut | null | undefined> {
+  const res = await familyApi(`?sub=${encodeURIComponent(sub)}`)?.catch(() => null)
+  if (!res?.ok) return undefined
+  const body = await res.json().catch(() => null) as { items?: FamilySignOut[] } | null
+  return body?.items?.[0] ?? null
+}
+
+/**
+ * Whether a Cheese ID sign-in comes from a session Kanidm began before this
+ * person last signed out everywhere (`authTime`: the ID token's or userinfo's
+ * auth_time, Unix seconds): one on a device the sign-out couldn't reach, which
+ * it meant to end. Refuse it; the page ends Cheese ID's session on that device
+ * (LOGOUT_REQUEST) and starts once more. No auth_time counts as stale.
+ */
+export function staleCheeseIdSession(authTime: unknown, last: FamilySignOut | null | undefined): boolean {
+  if (!last) return false
+  return !(typeof authTime === 'number' && authTime >= last.at)
+}
