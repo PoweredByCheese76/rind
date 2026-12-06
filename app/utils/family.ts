@@ -52,3 +52,11 @@ export const ABOUT_PATH = '/about'
 // has a section of its own at `${HELP_PATH}#<app>` (G chose this, 2026-12-06).
 export const ACCOUNT_PATH = '/account'
 export const HELP_PATH = '/help'
+
+/**
+ * The home page's contact form, opened at "Feedback or an idea" and naming the
+ * app it came from (G, 2026-12-06: a way to send feedback from the account menu).
+ */
+export function feedbackPath(app?: string): string {
+  return `/contact?topic=feedback${app ? `&app=${encodeURIComponent(app)}` : ''}`
+}

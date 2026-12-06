@@ -11,8 +11,9 @@ keeps its own pages, colours and layout; Rind adds what they share around the ed
   one quiet line at the foot. Then the app's cheese and name. Middle: the app's own sections.
   Right edge: the app's own tools and the person (**CheeseAccount**: who they are; this app's
   settings and its own help from the bar's `#help` slot; then what applies everywhere: their
-  Cheese ID and all settings on the Cheese Center, poweredbycheese.com/account, and the
-  light/dark choice; and "Sign out of all apps"). There is no separate "?" help menu since
+  Cheese ID and all settings on the Cheese Center, poweredbycheese.com/account, "Send
+  feedback" (the home page's contact form, `?topic=feedback&app=<app>`) and the light/dark
+  choice; and "Sign out of all apps"). There is no separate "?" help menu since
   v1.7.0 (G, 2026-12-06: help and legal belong to the Powered by Cheese family);
   **CheeseHelp** is kept only so an older pin keeps building. For Powered by
   Cheese admins (Cheese ID's `pbc_admins` group) the account menu also links the shared admin,
