@@ -222,3 +222,16 @@ export function staleCheeseIdSession(authTime: unknown, last: FamilySignOut | nu
   if (!last) return false
   return !(typeof authTime === 'number' && authTime >= last.at)
 }
+
+/**
+ * Whether a Cheese ID sign-in's claims (the ID token's or userinfo's: `sub`,
+ * `auth_time`) come from a session begun before the person last signed out
+ * everywhere: `staleCheeseIdSession` with the record asked. Refuse the
+ * sign-in and send the page back to `useCheeseIdStaleRetry`. False when the
+ * record can't be reached or the claims have no subject (fails open).
+ */
+export async function staleCheeseIdSignIn(claims: { sub?: unknown, auth_time?: unknown } | null | undefined): Promise<boolean> {
+  const sub = claims?.sub
+  if (typeof sub !== 'string' || !sub) return false
+  return staleCheeseIdSession(claims?.auth_time, await familyLastSignOut(sub))
+}
