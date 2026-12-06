@@ -7,7 +7,6 @@
 import { ABOUT_PATH, HELP_PATH, LEGAL_LINKS } from '../utils/family'
 
 const { cheese } = useAppConfig()
-const apps = useCheeseApps()
 const helpHref = computed(() => `${cheese.home}${HELP_PATH}${cheese.app ? `#${cheese.app}` : ''}`)
 </script>
 
@@ -18,15 +17,7 @@ const helpHref = computed(() => `${cheese.home}${HELP_PATH}${cheese.app ? `#${ch
     </template>
     <template #default="{ dark }">
       <p class="ch-head">Apps</p>
-      <ul class="ch-tiles">
-        <li v-for="a in apps" :key="a.app">
-          <a :href="a.url" :aria-current="a.app === cheese.app ? 'page' : undefined">
-            <CheeseBadge :motif="a.motif" :color="dark ? a.accent.dark : a.accent.light" :size="28" />
-            <span>{{ a.name }}</span>
-            <small v-if="a.status && a.status !== 'live'">{{ a.status }}</small>
-          </a>
-        </li>
-      </ul>
+      <CheeseAppTiles :dark="dark" />
       <nav class="ch-group" aria-label="Powered by Cheese">
         <p class="ch-head">Powered by Cheese</p>
         <a class="ch-row" :href="cheese.home"><span>Home</span><small>poweredbycheese.com</small></a>
@@ -43,11 +34,6 @@ const helpHref = computed(() => `${cheese.home}${HELP_PATH}${cheese.app ? `#${ch
 <style scoped>
 .ch-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--cheese-hover); }
 .ch-head { margin: 4px 8px 6px; color: var(--cheese-quiet); font-size: 12px; font-weight: 600; }
-.ch-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
-.ch-tiles a { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 72px; padding: 8px 2px; border-radius: 10px; color: var(--cheese-ink); font-size: 12px; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
-.ch-tiles a:hover { background: var(--cheese-hover); }
-.ch-tiles a[aria-current] { background: var(--cheese-hover); font-weight: 600; }
-.ch-tiles small { color: var(--cheese-quiet); font-size: 10.5px; }
 .ch-group { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--cheese-rule); }
 .ch-row { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 8px; color: var(--cheese-ink); text-decoration: none; }
 .ch-row:hover { background: var(--cheese-hover); }
