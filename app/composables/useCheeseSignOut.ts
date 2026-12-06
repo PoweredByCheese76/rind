@@ -23,17 +23,23 @@ export function useCheeseSignOut() {
  * Ends this app's session when the person signed out in another app after
  * it began: on load, when `user` appears, and whenever the tab comes back
  * into view. `onEnded` is the app's own sign-out. A session with no start on
- * record (from before this) is recorded as starting now.
+ * record is over while the person's last word was signing out, and otherwise
+ * recorded as starting now.
  */
 export function useCheeseSessionGuard(user: () => unknown, onEnded: () => void) {
   function check() {
     if (!user()) return
     const cookies = document.cookie
     if (readStamp(cookies, SESSION) === null) {
-      document.cookie = cookieString(SESSION, String(nowSeconds()), location.hostname, { maxAge: 31536000 })
-      return
+      // No start on record: a session from before single sign-on, or one whose
+      // sign-out was cut short (a page left mid-request) after its start was
+      // cleared. Over if the person's last word was signing out; else it starts now.
+      if (!signedOutLast(cookies)) {
+        document.cookie = cookieString(SESSION, String(nowSeconds()), location.hostname, { maxAge: 31536000 })
+        return
+      }
     }
-    if (!sessionEnded(cookies)) return
+    else if (!sessionEnded(cookies)) return
     document.cookie = cookieString(SESSION, '', location.hostname, { maxAge: 0 })
     onEnded()
   }
@@ -71,7 +77,8 @@ export function useCheeseIdStaleRetry() {
   return async function retry(start: () => void): Promise<boolean> {
     if (!import.meta.client || !cheese.cheeseId || sessionStorage.getItem(STALE_RETRY)) return false
     sessionStorage.setItem(STALE_RETRY, '1')
-    await fetch(`${cheese.cheeseId}/ui/logout`, LOGOUT_REQUEST).catch(() => { /* unreachable: the sign-in asks again */ })
+    // Bounded: a Cheese ID that doesn't answer mustn't hold the page; the sign-in asks again.
+    await fetch(`${cheese.cheeseId}/ui/logout`, { ...LOGOUT_REQUEST, signal: AbortSignal.timeout(5000) }).catch(() => {})
     start()
     return true
   }

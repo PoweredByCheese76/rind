@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, familyLastSignOut, familyLatest, familySignOut, sessionEnded, staleCheeseIdSignIn, signedInCookies, staleCheeseIdSession, signedOutCookies, silentClaim } from '../shared/utils/sso'
+import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, familyLastSignOut, familyLatest, familySignOut, sessionEnded, signedOutLast, staleCheeseIdSignIn, signedInCookies, staleCheeseIdSession, signedOutCookies, silentClaim } from '../shared/utils/sso'
 
 const NOW = 1_800_000_000
 const jar = (c: Record<string, string | number>) => Object.entries(c).map(([k, v]) => `${k}=${v}`).join('; ')
@@ -96,6 +96,17 @@ describe('signing in to one app brings the others along', () => {
 
   it('can\'t be made to loop by a sign-in note from the future', () => {
     expect(silentClaim(jar({ [SIGNED_IN]: NOW + 99999 }), NOW)).toBe('0')
+  })
+})
+
+describe('the person\'s last word', () => {
+  it('is signing out until a Cheese ID sign-in after it', () => {
+    const now = 1_800_000_000
+    expect(signedOutLast('', now)).toBe(false)
+    expect(signedOutLast(`${SIGNED_OUT}=${now - 5}`, now)).toBe(true)
+    expect(signedOutLast(`${SIGNED_OUT}=${now - 5}; ${SIGNED_IN}=${now - 5}`, now)).toBe(true)
+    expect(signedOutLast(`${SIGNED_OUT}=${now - 5}; ${SIGNED_IN}=${now - 4}`, now)).toBe(false)
+    expect(signedOutLast(`${SIGNED_IN}=${now - 4}`, now)).toBe(false)
   })
 })
 
