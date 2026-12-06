@@ -6,9 +6,12 @@ keeps its own pages, colours and layout; Rind adds what they share around the ed
 - **CheeseTopBar**: the one bar every app shares. Left edge: the app grid (**CheeseAppGrid**:
   every app in the family with its status, read from the home page's `/apps.json`, falling
   back to `app/utils/family.ts`), then the app's cheese and name. Middle: the app's own
-  sections. Right edge: the app's own tools and the person (**CheeseAccount**: who they are,
-  the shared account page on poweredbycheese.com, this app's settings, the light/dark choice,
-  the shared Terms, Privacy, Content policy and Contact pages, Sign out). For Powered by
+  sections. Right edge: the app's own tools, help (**CheeseHelp**, a "?": the app's own help
+  from the bar's `#help` slot, then About Powered by Cheese at poweredbycheese.com/about and
+  the shared Terms, Privacy, Content policy and Contact pages) and the person
+  (**CheeseAccount**: who they are, the shared account page on poweredbycheese.com, this
+  app's settings, the light/dark choice, Sign out). The policies left the account menu in
+  v1.6.0 (G: they don't belong there). For Powered by
   Cheese admins (Cheese ID's `pbc_admins` group) it also links the shared admin,
   admin.poweredbycheese.com (`cheese.admin`): shown when the app passes `admin` (from its
   token's `groups` claim) or when the admin app's `/api/whoami` says so for this browser

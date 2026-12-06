@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FAMILY, LEGAL_LINKS, mergeApps } from '../app/utils/family'
+import { ABOUT_PATH, FAMILY, LEGAL_LINKS, mergeApps } from '../app/utils/family'
 import { MOTIFS } from '../app/utils/motifs'
 
 describe('mergeApps', () => {
@@ -36,5 +36,9 @@ describe('family', () => {
 describe('LEGAL_LINKS', () => {
   it('names every shared page the home site serves, once', () => {
     expect(LEGAL_LINKS.map(l => l.path)).toEqual(['/legal/terms', '/legal/privacy', '/legal/content', '/contact'])
+  })
+  it('keeps About on a page of its own, apart from the policies', () => {
+    expect(ABOUT_PATH).toBe('/about')
+    expect(LEGAL_LINKS.map(l => l.path)).not.toContain(ABOUT_PATH)
   })
 })
