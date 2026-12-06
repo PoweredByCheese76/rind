@@ -152,7 +152,7 @@ Each app's server:
    sign-in page calls `useCheeseIdStaleRetry()(start)`, which ends Kanidm's session on this device
    and calls `start` once per tab (false once tried: show a message).
 
-Every helper fails open: with the admin down or no `FAMILY_TOKEN`, sign-in works and a sign-out
+Every helper fails open (a sign-in without `auth_time` too): with the admin down or no `FAMILY_TOKEN`, sign-in works and a sign-out
 reaches the other devices once the record is back. Server only; `FAMILY_URL` defaults to
 https://admin.poweredbycheese.com.
 
