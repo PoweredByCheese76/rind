@@ -25,6 +25,8 @@ declare global {
     admin: string
     /** Cheese ID, whose session Sign out ends (useCheeseSignOut); '' leaves it alone. */
     cheeseId: string
+    /** "Buy me a coffee" in the account menu (opens in a new tab); '' hides it. */
+    support: string
   }
 }
 

@@ -90,6 +90,7 @@ useCheeseSessionGuard(() => props.user, () => emit('sign-out', { everywhere: fal
       <a v-if="user && !localAccount" class="ch-row" :href="`${cheese.home}${ACCOUNT_PATH}`"><span>Cheese ID and all settings</span><small>every app</small></a>
       <a v-if="showAdmin" class="ch-row" :href="cheese.admin"><span>Powered by Cheese admin</span><small>all apps</small></a>
       <a class="ch-row" :href="`${cheese.home}${feedbackPath(cheese.app)}`"><span>Send feedback</span><small v-if="cheese.name">about {{ cheese.name }}</small></a>
+      <a v-if="cheese.support" class="ch-row" :href="cheese.support" target="_blank" rel="noopener noreferrer"><span>Buy me a coffee</span><small>supports every app<span class="ch-sr"> (opens in a new tab)</span></small></a>
       <div v-if="cheese.scheme === 'both'" class="ch-row ch-theme" role="group" aria-label="Appearance">
         <span>Appearance</span>
         <span class="ch-seg">
@@ -118,6 +119,7 @@ small { color: var(--cheese-quiet); font-size: 12px; font-weight: 500; overflow:
 .ch-group { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--cheese-rule); }
 .ch-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .ch-head { margin: 4px 8px 2px; color: var(--cheese-quiet); font-size: 12px; font-weight: 600; }
+.ch-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ch-row, .ch-group :slotted(a), .ch-group :slotted(button) {
   box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 0 8px;
   font: inherit; color: var(--cheese-ink); background: none; border: 0; border-radius: 8px; text-align: left; text-decoration: none; cursor: pointer;
