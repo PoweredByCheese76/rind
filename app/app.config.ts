@@ -10,5 +10,6 @@ export default defineAppConfig({
     home: 'https://poweredbycheese.com',
     appsUrl: 'https://poweredbycheese.com/apps.json',
     admin: 'https://admin.poweredbycheese.com',
+    cheeseId: 'https://auth.poweredbycheese.com',
   },
 })

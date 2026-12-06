@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, sessionEnded, signedInCookies, signedOutCookies, silentClaim } from '../shared/utils/sso'
+
+const NOW = 1_800_000_000
+const jar = (c: Record<string, string | number>) => Object.entries(c).map(([k, v]) => `${k}=${v}`).join('; ')
+
+describe('the family sign-in notes', () => {
+  it('reads a time, and ignores a missing, made-up or future one', () => {
+    expect(readStamp(jar({ a: 1, [SIGNED_OUT]: NOW - 5 }), SIGNED_OUT, NOW)).toBe(NOW - 5)
+    expect(readStamp('', SIGNED_OUT, NOW)).toBeNull()
+    expect(readStamp(jar({ [SIGNED_OUT]: 'soon' }), SIGNED_OUT, NOW)).toBeNull()
+    expect(readStamp(jar({ [SIGNED_OUT]: NOW + 86400 }), SIGNED_OUT, NOW)).toBeNull()
+    expect(readStamp(jar({ [`x${SIGNED_OUT}`]: NOW }), SIGNED_OUT, NOW)).toBeNull()
+  })
+
+  it('shares the sign-in and sign-out notes with the family, and keeps the session start on the host', () => {
+    const [signedIn, session] = signedInCookies('homefile.poweredbycheese.com', NOW)
+    expect(signedIn).toBe(`${SIGNED_IN}=${NOW}; Path=/; Max-Age=31536000; SameSite=Lax; Domain=poweredbycheese.com; Secure`)
+    expect(session).toBe(`${SESSION}=${NOW}; Path=/; Max-Age=31536000; SameSite=Lax; Secure`)
+    const [signedOut, cleared] = signedOutCookies('cheddar.poweredbycheese.com', NOW)
+    expect(signedOut).toContain(`${SIGNED_OUT}=${NOW}`)
+    expect(signedOut).toContain('Domain=poweredbycheese.com')
+    expect(cleared).toBe(`${SESSION}=; Path=/; Max-Age=0; SameSite=Lax; Secure`)
+  })
+
+  it('stays on the host away from the family', () => {
+    for (const host of ['localhost', 'poweredbycheese.com.evil.test'])
+      expect(cookieString(SIGNED_OUT, '1', host, { family: true })).toBe(`${SIGNED_OUT}=1; Path=/; SameSite=Lax`)
+  })
+})
+
+describe('signing out in one app ends the others', () => {
+  it('ends a session that began before the sign-out', () => {
+    expect(sessionEnded(jar({ [SESSION]: NOW - 100, [SIGNED_OUT]: NOW - 10 }), NOW)).toBe(true)
+  })
+
+  it('keeps a session begun after it (someone signed in again, maybe someone else)', () => {
+    expect(sessionEnded(jar({ [SESSION]: NOW - 5, [SIGNED_OUT]: NOW - 10 }), NOW)).toBe(false)
+  })
+
+  it('keeps a session with no sign-out, or no start on record', () => {
+    expect(sessionEnded(jar({ [SESSION]: NOW - 5 }), NOW)).toBe(false)
+    expect(sessionEnded(jar({ [SIGNED_OUT]: NOW - 5 }), NOW)).toBe(false)
+  })
+
+  it('ends an old session even after a later sign-in elsewhere (Alice signs out, Bob signs in to another app)', () => {
+    const cookies = jar({ [SESSION]: NOW - 100, [SIGNED_OUT]: NOW - 50, [SIGNED_IN]: NOW - 10 })
+    expect(sessionEnded(cookies, NOW)).toBe(true)
+  })
+
+  it('isn\'t fooled by a sign-out note from the future', () => {
+    expect(sessionEnded(jar({ [SESSION]: NOW - 100, [SIGNED_OUT]: NOW + 99999 }), NOW)).toBe(false)
+  })
+})
+
+describe('signing in to one app brings the others along', () => {
+  it('tries once when there is no note at all', () => {
+    expect(silentClaim('', NOW)).toBe('0')
+    expect(silentClaim(jar({ [SILENT]: 0 }), NOW)).toBeNull()
+  })
+
+  it('tries again for each new sign-in anywhere, once', () => {
+    const cookies = jar({ [SIGNED_IN]: NOW - 10, [SILENT]: 0 })
+    expect(silentClaim(cookies, NOW)).toBe(String(NOW - 10))
+    expect(silentClaim(`${cookies.replace(`${SILENT}=0`, `${SILENT}=${NOW - 10}`)}`, NOW)).toBeNull()
+  })
+
+  it('never tries while the person\'s last word was signing out', () => {
+    expect(silentClaim(jar({ [SIGNED_OUT]: NOW - 10 }), NOW)).toBeNull()
+    expect(silentClaim(jar({ [SIGNED_IN]: NOW - 20, [SIGNED_OUT]: NOW - 10 }), NOW)).toBeNull()
+  })
+
+  it('tries after a sign-in that followed the sign-out', () => {
+    expect(silentClaim(jar({ [SIGNED_IN]: NOW - 5, [SIGNED_OUT]: NOW - 10 }), NOW)).toBe(String(NOW - 5))
+  })
+
+  it('can\'t be made to loop by a sign-in note from the future', () => {
+    expect(silentClaim(jar({ [SIGNED_IN]: NOW + 99999 }), NOW)).toBe('0')
+  })
+})

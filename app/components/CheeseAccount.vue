@@ -9,6 +9,9 @@
 // live (a route, or leave it out and listen for `sign-in` / `settings`), and
 // what signing out does (`sign-out`). `theme` is emitted when the person
 // picks one, and once on load when a choice was saved in another app.
+// Sign out signs the person out of every app and of Cheese ID
+// (useCheeseSignOut), then emits `sign-out` for the app's own; when they
+// signed out in another app, this one emits `sign-out` on its own.
 // Admins also get "Powered by Cheese admin": shown when the app says so
 // (`admin`, from its Cheese ID groups claim) or the admin app does
 // (useCheeseAdmin), in every app, signed in here or not.
@@ -35,6 +38,13 @@ const initial = computed(() => props.user?.name.trim().charAt(0).toUpperCase() |
 const NuxtLink = resolveComponent('NuxtLink')
 const adminHere = useCheeseAdmin()
 const showAdmin = computed(() => !!cheese.admin && (props.admin || adminHere.value))
+// Sign out here is sign out everywhere; signing out in another app ends this one's session too.
+const signOutEverywhere = useCheeseSignOut()
+function signOut() {
+  signOutEverywhere()
+  emit('sign-out')
+}
+useCheeseSessionGuard(() => props.user, () => emit('sign-out'))
 </script>
 
 <template>
@@ -77,7 +87,7 @@ const showAdmin = computed(() => !!cheese.admin && (props.admin || adminHere.val
       <a v-for="l in LEGAL_LINKS" :key="l.path" :href="`${cheese.home}${l.path}`">{{ l.label }}</a>
     </nav>
     <div v-if="user" class="ch-group">
-      <button type="button" class="ch-row" @click="emit('sign-out')">Sign out</button>
+      <button type="button" class="ch-row" @click="signOut">Sign out</button>
     </div>
   </CheesePopover>
 </template>
