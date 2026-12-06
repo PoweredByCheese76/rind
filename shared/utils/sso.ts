@@ -174,10 +174,14 @@ export interface CheeseSignOut { everywhere: boolean }
 
 export interface FamilySignOut { seq: number, sub: string, at: number }
 
+// Read through globalThis: shared/ is type-checked without Node's types in
+// apps that have none (Gather), and these run only on the server.
+const env = (name: string) => (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[name] || ''
+
 function familyApi(path: string, init: RequestInit = {}): Promise<Response> | null {
-  const token = process.env.FAMILY_TOKEN || ''
+  const token = env('FAMILY_TOKEN')
   if (!token) return null
-  const base = (process.env.FAMILY_URL || 'https://admin.poweredbycheese.com').replace(/\/+$/, '')
+  const base = (env('FAMILY_URL') || 'https://admin.poweredbycheese.com').replace(/\/+$/, '')
   return fetch(`${base}/api/family/sign-outs${path}`, {
     ...init,
     headers: { 'authorization': `Bearer ${token}`, 'accept': 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) },
