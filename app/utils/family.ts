@@ -33,9 +33,10 @@ export function mergeApps(listed: ListedApp[] | null, home: string): FamilyApp[]
   })
 }
 
-// The shared pages on the home site, linked from the top bar's help menu
-// (CheeseHelp; `long` there), the older CheeseMenu and CheeseFooter (`label`):
-// every app's Terms, Privacy, Content policy and Contact.
+// The shared pages on the home site, linked as one quiet line at the foot of
+// the Powered by Cheese panel (CheeseAppGrid; `label`), and by the older
+// CheeseHelp (`long`), CheeseMenu and CheeseFooter: every app's Terms,
+// Privacy, Content policy and Contact.
 export const LEGAL_LINKS = [
   { label: 'Terms', long: 'Terms of use', path: '/legal/terms' },
   { label: 'Privacy', long: 'Privacy policy', path: '/legal/privacy' },
@@ -43,5 +44,11 @@ export const LEGAL_LINKS = [
   { label: 'Contact', long: 'Contact us', path: '/contact' },
 ] as const
 
-// About Powered by Cheese, the help menu's own page on the home site.
+// About Powered by Cheese, a page of its own on the home site.
 export const ABOUT_PATH = '/about'
+
+// The Cheese Center on the home site: the account page (who you are, what
+// applies everywhere, each app's settings) and Help and legal, where each app
+// has a section of its own at `${HELP_PATH}#<app>` (G chose this, 2026-12-06).
+export const ACCOUNT_PATH = '/account'
+export const HELP_PATH = '/help'

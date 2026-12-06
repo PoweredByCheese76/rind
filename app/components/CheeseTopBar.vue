@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // The one bar every app in the family shares, so moving between apps feels
 // like moving between rooms of one house. Left edge: the app grid, then this
-// app's cheese and name. Middle: the app's own sections (default slot).
-// (An app whose middle is not a list of sections, such as a chart's symbol
-// and price, fills #center instead, unstyled.) Right edge: the app's own tools (#tools: search, a bell), help
-// (CheeseHelp: About Powered by Cheese, the policies and Contact, after the
-// app's own help in #help) and the person (CheeseAccount: profile, settings,
-// appearance, sign out). The bar looks
+// Left edge: the Powered by Cheese mark (CheeseAppGrid: every app, then
+// home, About, Help and legal and the policies), then this app's cheese and
+// name. Middle: the app's own sections (default slot). (An app whose middle
+// is not a list of sections, such as a chart's symbol and price, fills
+// #center instead, unstyled.) Right edge: the app's own tools (#tools: search,
+// a bell) and the person (CheeseAccount: this app's settings and its own help
+// from #help, then Cheese ID, appearance and sign out of all apps). There is
+// no separate help menu (G, 2026-12-06). The bar looks
 // and measures the same everywhere; an app shows through in its accent line,
 // its name and what it puts in the slots.
 //   <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" @sign-out="signOut" @theme="apply">
@@ -55,13 +57,11 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
     <div v-else-if="$slots.center" class="ch-center"><slot name="center" /></div>
     <span v-else class="ch-sections" />
     <div v-if="$slots.tools" class="ch-tools"><slot name="tools" /></div>
-    <CheeseHelp>
-      <template v-if="$slots.help" #default><slot name="help" /></template>
-    </CheeseHelp>
     <CheeseAccount
       :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn" :local-account="localAccount" :admin="admin"
       @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out', $event)" @theme="$emit('theme', $event)"
     >
+      <template v-if="$slots.help" #help><slot name="help" /></template>
       <slot name="menu" />
     </CheeseAccount>
   </header>
