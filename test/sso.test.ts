@@ -23,6 +23,26 @@ describe('the family sign-in notes', () => {
     expect(cleared).toBe(`${SESSION}=; Path=/; Max-Age=0; SameSite=Lax; Secure`)
   })
 
+  it('keeps a sign-in after the sign-out on record, whatever the server\'s clock says', () => {
+    // The server's clock 2 s behind the device that signed out.
+    const [signedIn, session] = signedInCookies('homefile.poweredbycheese.com', NOW - 2, jar({ [SIGNED_OUT]: NOW }))
+    expect(signedIn).toContain(`${SIGNED_IN}=${NOW + 1};`)
+    expect(session).toContain(`${SESSION}=${NOW + 1};`)
+    expect(sessionEnded(jar({ [SESSION]: NOW + 1, [SIGNED_OUT]: NOW }), NOW)).toBe(false)
+    // An old sign-out changes nothing; a far-future one is ignored.
+    expect(signedInCookies('x.poweredbycheese.com', NOW, jar({ [SIGNED_OUT]: NOW - 50 }))[0]).toContain(`=${NOW};`)
+    expect(signedInCookies('x.poweredbycheese.com', NOW, jar({ [SIGNED_OUT]: NOW + 86400 }))[0]).toContain(`=${NOW};`)
+  })
+
+  it('keeps a sign-out after the sign-in and session on record, whatever the device\'s clock says', () => {
+    // The device's clock 2 s behind the server that began this session.
+    const cookies = jar({ [SIGNED_IN]: NOW, [SESSION]: NOW })
+    const [signedOut] = signedOutCookies('cheddar.poweredbycheese.com', NOW - 2, cookies)
+    expect(signedOut).toContain(`${SIGNED_OUT}=${NOW + 1};`)
+    expect(sessionEnded(jar({ [SESSION]: NOW, [SIGNED_OUT]: NOW + 1 }), NOW)).toBe(true)
+    expect(signedOutCookies('cheddar.poweredbycheese.com', NOW)[0]).toContain(`=${NOW};`)
+  })
+
   it('stays on the host away from the family', () => {
     for (const host of ['localhost', 'poweredbycheese.com.evil.test'])
       expect(cookieString(SIGNED_OUT, '1', host, { family: true })).toBe(`${SIGNED_OUT}=1; Path=/; SameSite=Lax`)

@@ -11,7 +11,7 @@ export function useCheeseSignOut() {
   const { cheese } = useAppConfig()
   return function signOutEverywhere() {
     if (!import.meta.client) return
-    for (const c of signedOutCookies(location.hostname)) document.cookie = c
+    for (const c of signedOutCookies(location.hostname, nowSeconds(), document.cookie)) document.cookie = c
     if (!cheese.cheeseId) return
     // Kanidm's own sign-out ends its session on the server (LOGOUT_REQUEST).
     fetch(`${cheese.cheeseId}/ui/logout`, LOGOUT_REQUEST)

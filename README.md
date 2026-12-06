@@ -108,14 +108,19 @@ other app, when next opened or brought back into view, sees a session that began
 things make it single sign-on:
 
 1. **The callback sets the notes.** When a sign-in succeeds (the button or a silent one),
-   add `signedInCookies(hostname)` to the response beside the app's own session cookie:
+   add `signedInCookies(hostname, now, requestCookies)` to the response beside the app's own
+   session cookie:
 
    ```ts
-   for (const c of signedInCookies(getRequestURL(event).hostname)) appendResponseHeader(event, 'set-cookie', c)
+   const cookies = signedInCookies(getRequestURL(event).hostname, nowSeconds(), getRequestHeader(event, 'cookie'))
+   for (const c of cookies) appendResponseHeader(event, 'set-cookie', c)
    ```
 
-   (A layer's `shared/utils` is auto-imported in the app's server too.) An app on another stack
-   sets the same two cookies; the table above has their shape.
+   (A layer's `shared/utils` is auto-imported in the app's server too.) Passing the request's
+   cookies keeps the new time after any sign-out on record: the server's clock can be a
+   second behind the device that signed out, and a session that looked older than that
+   sign-out would end at once. An app on another stack sets the same two cookies, the
+   same way; the table above has their shape.
 2. **A silent sign-in follows sign-ins elsewhere.** A signed-out app tries `prompt=none` when
    `silentClaim(cookies)` gives a value, and first stores it with `silentClaimCookie(claim,
    hostname)`. That is once for each sign-in anywhere (so signing in to Cheddar brings Homefile

@@ -91,19 +91,30 @@ export function cookieString(name: string, value: string, hostname: string, opts
  * The cookies an app sets when someone signs in through Cheese ID, by the
  * button or silently: this app's session began now, and so did a sign-in the
  * other apps can follow. Set them in the sign-in callback, beside the app's
- * own session cookie.
+ * own session cookie, passing the request's cookies: the time is kept after
+ * any sign-out this browser has on record, so a server whose clock is a
+ * little behind the person's device can't start a session that looks older
+ * than the sign-out before it (and is ended at once).
  */
-export function signedInCookies(hostname: string, now = nowSeconds()): string[] {
+export function signedInCookies(hostname: string, now = nowSeconds(), cookies?: string | null): string[] {
+  const at = String(Math.max(now, (readStamp(cookies, SIGNED_OUT, now) ?? 0) + 1))
   return [
-    cookieString(SIGNED_IN, String(now), hostname, { family: true, maxAge: YEAR }),
-    cookieString(SESSION, String(now), hostname, { maxAge: YEAR }),
+    cookieString(SIGNED_IN, at, hostname, { family: true, maxAge: YEAR }),
+    cookieString(SESSION, at, hostname, { maxAge: YEAR }),
   ]
 }
 
-/** The cookies that sign the person out of every app (the other apps end their sessions when next opened). */
-export function signedOutCookies(hostname: string, now = nowSeconds()): string[] {
+/**
+ * The cookies that sign the person out of every app (the other apps end their
+ * sessions when next opened). Pass the page's cookies: the time is kept no
+ * earlier than just after the last sign-in and this app's session start on
+ * record, which a server set by its own clock, so every session begun before
+ * still ends.
+ */
+export function signedOutCookies(hostname: string, now = nowSeconds(), cookies?: string | null): string[] {
+  const at = String(Math.max(now, (readStamp(cookies, SIGNED_IN, now) ?? 0) + 1, (readStamp(cookies, SESSION, now) ?? 0) + 1))
   return [
-    cookieString(SIGNED_OUT, String(now), hostname, { family: true, maxAge: YEAR }),
+    cookieString(SIGNED_OUT, at, hostname, { family: true, maxAge: YEAR }),
     cookieString(SESSION, '', hostname, { maxAge: 0 }),
   ]
 }
