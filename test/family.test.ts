@@ -42,3 +42,10 @@ describe('LEGAL_LINKS', () => {
     expect(LEGAL_LINKS.map(l => l.path)).not.toContain(ABOUT_PATH)
   })
 })
+
+describe('Cheese Center paths', () => {
+  it('points the account menu and the Powered by Cheese panel at the home site', async () => {
+    const { ACCOUNT_PATH, HELP_PATH, ABOUT_PATH } = await import('../app/utils/family')
+    expect([ACCOUNT_PATH, HELP_PATH, ABOUT_PATH]).toEqual(['/account', '/help', '/about'])
+  })
+})

@@ -3,16 +3,19 @@
 The Powered by Cheese family layer. Every app on [poweredbycheese.com](https://poweredbycheese.com)
 keeps its own pages, colours and layout; Rind adds what they share around the edges:
 
-- **CheeseTopBar**: the one bar every app shares. Left edge: the app grid (**CheeseAppGrid**:
-  every app in the family with its status, read from the home page's `/apps.json`, falling
-  back to `app/utils/family.ts`), then the app's cheese and name. Middle: the app's own
-  sections. Right edge: the app's own tools, help (**CheeseHelp**, a "?": the app's own help
-  from the bar's `#help` slot, then About Powered by Cheese at poweredbycheese.com/about and
-  the shared Terms, Privacy, Content policy and Contact pages) and the person
-  (**CheeseAccount**: who they are, the shared account page on poweredbycheese.com, this
-  app's settings, the light/dark choice, Sign out). The policies left the account menu in
-  v1.6.0 (G: they don't belong there). For Powered by
-  Cheese admins (Cheese ID's `pbc_admins` group) it also links the shared admin,
+- **CheeseTopBar**: the one bar every app shares. Left edge: the Powered by Cheese mark
+  (**CheeseAppGrid**), which opens where you can go: every app in the family with its status,
+  read from the home page's `/apps.json` (falling back to `app/utils/family.ts`), then the
+  family's own pages (home, About, and Help and legal opened at this app's section,
+  poweredbycheese.com/help#<app>) and the shared Terms, Privacy, Content policy and Contact as
+  one quiet line at the foot. Then the app's cheese and name. Middle: the app's own sections.
+  Right edge: the app's own tools and the person (**CheeseAccount**: who they are; this app's
+  settings and its own help from the bar's `#help` slot; then what applies everywhere: their
+  Cheese ID and all settings on the Cheese Center, poweredbycheese.com/account, and the
+  light/dark choice; and "Sign out of all apps"). There is no separate "?" help menu since
+  v1.7.0 (G, 2026-12-06: help and legal belong to the Powered by Cheese family);
+  **CheeseHelp** is kept only so an older pin keeps building. For Powered by
+  Cheese admins (Cheese ID's `pbc_admins` group) the account menu also links the shared admin,
   admin.poweredbycheese.com (`cheese.admin`): shown when the app passes `admin` (from its
   token's `groups` claim) or when the admin app's `/api/whoami` says so for this browser
   (**useCheeseAdmin**, asked once every 10 minutes per app; the admin app must answer the app's
@@ -72,7 +75,7 @@ Then make the bar the app's header:
 (`aria-current="page"` or class `on` marks the current one); below 720px they are hidden
 unless `phone-nav`, since apps keep their own phone tab bar. `#center` replaces the sections with free-form content (a chart's
 symbol and price). `#tools` sits before the
-avatar, `#menu` adds rows to the account menu. An app without routes leaves out
+avatar; `#help` (a tour, a guide) and `#menu` add rows to the account menu, under the app's settings. An app without routes leaves out
 `sign-in-to` / `settings-to` and listens for `@sign-in` / `@settings` (with the `settings`
 prop). `no-sign-in` is for an app with no accounts, `local-account` for one whose accounts are
 its own rather than Cheese ID. `@theme` gives `'light'`,
