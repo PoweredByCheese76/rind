@@ -128,8 +128,31 @@ things make it single sign-on:
    "once per browser session" and "signed out here" cookies. The callback treats
    `login_required` as "stay signed out", quietly.
 
-Kanidm's own session lasts 1 day (its default `authsession_expiry`); after that the next app
-asks once, and the rest follow again.
+Kanidm's own session lasts 30 days (`account-policy auth-expiry`, set by cheese-id), and so
+should each app's.
+
+### Signing out everywhere (every device)
+
+The cookies reach one browser. For every device, the family keeps a sign-out record on the
+Powered by Cheese admin (`/api/family/sign-outs`, called by apps' servers with `FAMILY_TOKEN`):
+each sign-out has a number in order (`seq`), the person's Cheese ID subject (`sub`) and a time.
+CheeseTopBar's `sign-out` says which it is: `{ everywhere: true }` from the Sign out button,
+`{ everywhere: false }` from the session guard (already signed out elsewhere: record nothing).
+Each app's server:
+
+1. **On `everywhere`**, after ending its own session, calls `familySignOut(sub)`.
+2. **Keeps a number on each session**: `familyLatest()` when it begins (if `null`, the newest
+   number it last read; never 0).
+3. **Reads the record every minute or so** (`familySignOutsSince(cursor)`) and ends the sessions
+   of each `sub` there whose number is lower than the sign-out's.
+4. **Refuses a stale Cheese ID sign-in**: `staleCheeseIdSession(claims.auth_time,
+   await familyLastSignOut(sub))`. Kanidm's sign-out ends one browser's session, so another
+   device's Cheese ID session outlives a sign-out; the app sends the page back, which ends that
+   session (`fetch(LOGOUT_REQUEST)`) and tries once more.
+
+Every helper fails open: with the admin down or no `FAMILY_TOKEN`, sign-in works and a sign-out
+reaches the other devices once the record is back. Server only; `FAMILY_URL` defaults to
+https://admin.poweredbycheese.com.
 
 **Content Security Policy:** Sign out fetches Cheese ID, so add `https://auth.poweredbycheese.com`
 to the app's `connect-src` (an app with `cheese.cheeseId: ''` doesn't). List the four cookies on

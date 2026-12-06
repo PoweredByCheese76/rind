@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, sessionEnded, signedInCookies, signedOutCookies, silentClaim } from '../shared/utils/sso'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, familyLastSignOut, familyLatest, familySignOut, sessionEnded, signedInCookies, staleCheeseIdSession, signedOutCookies, silentClaim } from '../shared/utils/sso'
 
 const NOW = 1_800_000_000
 const jar = (c: Record<string, string | number>) => Object.entries(c).map(([k, v]) => `${k}=${v}`).join('; ')
@@ -96,5 +96,53 @@ describe('signing in to one app brings the others along', () => {
 
   it('can\'t be made to loop by a sign-in note from the future', () => {
     expect(silentClaim(jar({ [SIGNED_IN]: NOW + 99999 }), NOW)).toBe('0')
+  })
+})
+
+describe('signing out everywhere (the family sign-out record)', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  it('refuses a Cheese ID session begun before the last sign-out, and only then', () => {
+    const last = { seq: 7, sub: 'u', at: 1000 }
+    expect(staleCheeseIdSession(999, last)).toBe(true)
+    expect(staleCheeseIdSession(undefined, last)).toBe(true)
+    expect(staleCheeseIdSession('1001', last)).toBe(true)
+    expect(staleCheeseIdSession(1000, last)).toBe(false)
+    expect(staleCheeseIdSession(5, null)).toBe(false)
+    expect(staleCheeseIdSession(5, undefined)).toBe(false)
+  })
+
+  it('calls nothing without FAMILY_TOKEN, and fails open', async () => {
+    vi.stubEnv('FAMILY_TOKEN', '')
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    expect(await familySignOut('u')).toBe(false)
+    expect(await familyLatest()).toBeNull()
+    expect(await familyLastSignOut('u')).toBeUndefined()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('records and reads with the token, at FAMILY_URL', async () => {
+    vi.stubEnv('FAMILY_TOKEN', 't'.repeat(40))
+    vi.stubEnv('FAMILY_URL', 'https://admin.test/')
+    const fetch = vi.fn(async (url: string) => new Response(JSON.stringify(url.includes('sub=') ? { latest: 9, items: [{ seq: 9, sub: 'u', at: 5 }] } : { latest: 9, items: [] })))
+    vi.stubGlobal('fetch', fetch)
+    expect(await familySignOut('u')).toBe(true)
+    expect(await familyLatest()).toBe(9)
+    expect(await familyLastSignOut('u')).toEqual({ seq: 9, sub: 'u', at: 5 })
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://admin.test/api/family/sign-outs')
+    expect(init.method).toBe('POST')
+    expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${'t'.repeat(40)}`)
+  })
+
+  it('reads an unreachable record as unknown, not as no sign-outs', async () => {
+    vi.stubEnv('FAMILY_TOKEN', 't'.repeat(40))
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down') }))
+    expect(await familyLatest()).toBeNull()
+    expect(await familyLastSignOut('u')).toBeUndefined()
   })
 })
