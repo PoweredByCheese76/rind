@@ -23,6 +23,8 @@ declare global {
     appsUrl: string
     /** The Powered by Cheese admin, offered in the account menu to admins; '' never offers it. */
     admin: string
+    /** Cheese ID, whose session Sign out ends (useCheeseSignOut); '' leaves it alone. */
+    cheeseId: string
   }
 }
 

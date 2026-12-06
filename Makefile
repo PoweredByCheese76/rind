@@ -27,7 +27,7 @@ test: install
 consumer: install
 	rm -rf .consumer/node_modules
 	mkdir -p .consumer/node_modules/rind
-	cp -R nuxt.config.ts app .consumer/node_modules/rind/
+	cp -R nuxt.config.ts app shared .consumer/node_modules/rind/
 	pnpm exec nuxt prepare .consumer
 	pnpm exec nuxt typecheck .consumer
 

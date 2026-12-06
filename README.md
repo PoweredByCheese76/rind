@@ -24,6 +24,9 @@ keeps its own pages, colours and layout; Rind adds what they share around the ed
   family apps dropped it in v1.0.4 (G: the apps' own pages already say enough at the
   bottom; the menu carries the shared links); kept so an older pin keeps building.
 - **CheeseSignIn**: "Continue with Cheese ID" or the signed-in name.
+- **Single sign-on** (`shared/utils/sso.ts`, **useCheeseSignOut**, **useCheeseSessionGuard**):
+  sign in once and every app follows; sign out once and every app is signed out. Built into
+  CheeseTopBar's Sign out, so an app that uses the bar has the sign-out half for free.
 - **CheeseBadge**: an app's signature cheese drawn in its accent.
 
 Rind's styles use only `--cheese-*` variables and scoped CSS, so they never change an app's
@@ -77,6 +80,55 @@ another app; an app pinned to one scheme gets no appearance row.
 add `https://poweredbycheese.com` to the app's `connect-src`. The home page answers it with
 `Access-Control-Allow-Origin`, so the browser lets any app read it; if the fetch fails, the
 switcher shows the list in `app/utils/family.ts`.
+
+## Single sign-on
+
+Cheese ID (Kanidm, auth.poweredbycheese.com) keeps the person's one session; each app keeps its
+own on top. Kanidm has no "sign out of every app" (no `end_session_endpoint`, no back-channel
+logout, as of 1.12), so the family keeps notes in cookies every app can read:
+
+| Cookie | Where | Holds |
+| --- | --- | --- |
+| `cheese-signed-in` | poweredbycheese.com (every app) | when the person last signed in to any app through Cheese ID |
+| `cheese-signed-out` | poweredbycheese.com (every app) | when the person last signed out of any app |
+| `cheese-session` | the app's host | when this app's session began |
+| `cheese-silent` | the app's host, until the browser closes | the sign-in this app last tried a silent sign-in for |
+
+Values are Unix seconds. Any page on the domain can write them, so they can only end a session
+or start a trip to Cheese ID, never sign anyone in; a time in the future is ignored.
+
+**Signing out** (automatic with CheeseTopBar; an app's other Sign out buttons call
+`useCheeseSignOut()()` first): Rind sets `cheese-signed-out`, clears `cheese-session`, and asks
+Kanidm to end its session (`GET /ui/logout`, sent from the page: the apps are on Cheese ID's
+site, so its cookie goes along). Then the app's `sign-out` handler ends its own session. Every
+other app, when next opened or brought back into view, sees a session that began before
+`cheese-signed-out` and emits `sign-out` itself (**useCheeseSessionGuard**, in CheeseAccount).
+
+**Signing in.** Each app owns its Cheese ID sign-in (start route, callback, accounts). Two
+things make it single sign-on:
+
+1. **The callback sets the notes.** When a sign-in succeeds (the button or a silent one),
+   add `signedInCookies(hostname)` to the response beside the app's own session cookie:
+
+   ```ts
+   for (const c of signedInCookies(getRequestURL(event).hostname)) appendResponseHeader(event, 'set-cookie', c)
+   ```
+
+   (A layer's `shared/utils` is auto-imported in the app's server too.) An app on another stack
+   sets the same two cookies; the table above has their shape.
+2. **A silent sign-in follows sign-ins elsewhere.** A signed-out app tries `prompt=none` when
+   `silentClaim(cookies)` gives a value, and first stores it with `silentClaimCookie(claim,
+   hostname)`. That is once for each sign-in anywhere (so signing in to Cheddar brings Homefile
+   along) and never while the person's last word was signing out. It replaces an app's own
+   "once per browser session" and "signed out here" cookies. The callback treats
+   `login_required` as "stay signed out", quietly.
+
+Kanidm's own session lasts 1 day (its default `authsession_expiry`); after that the next app
+asks once, and the rest follow again.
+
+**Content Security Policy:** Sign out fetches Cheese ID, so add `https://auth.poweredbycheese.com`
+to the app's `connect-src` (an app with `cheese.cheeseId: ''` doesn't). List the four cookies on
+the app's privacy page.
 
 ## Usage
 
