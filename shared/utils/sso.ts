@@ -174,10 +174,14 @@ export interface CheeseSignOut { everywhere: boolean }
 
 export interface FamilySignOut { seq: number, sub: string, at: number }
 
+// Read through globalThis: shared/ is type-checked without Node's types in
+// apps that have none (Gather), and these run only on the server.
+const env = (name: string) => (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[name] || ''
+
 function familyApi(path: string, init: RequestInit = {}): Promise<Response> | null {
-  const token = process.env.FAMILY_TOKEN || ''
+  const token = env('FAMILY_TOKEN')
   if (!token) return null
-  const base = (process.env.FAMILY_URL || 'https://admin.poweredbycheese.com').replace(/\/+$/, '')
+  const base = (env('FAMILY_URL') || 'https://admin.poweredbycheese.com').replace(/\/+$/, '')
   return fetch(`${base}/api/family/sign-outs${path}`, {
     ...init,
     headers: { 'authorization': `Bearer ${token}`, 'accept': 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) },
@@ -221,11 +225,14 @@ export async function familyLastSignOut(sub: string): Promise<FamilySignOut | nu
  * person last signed out everywhere (`authTime`: the ID token's or userinfo's
  * auth_time, Unix seconds): one on a device the sign-out couldn't reach, which
  * it meant to end. Refuse it; the page ends Cheese ID's session on that device
- * (LOGOUT_REQUEST) and starts once more. No auth_time counts as stale.
+ * (LOGOUT_REQUEST) and starts once more. Kanidm 1.12 sends auth_time in both;
+ * a sign-in without one fails open (not stale), as the record does, so a
+ * provider that leaves it out can never lock a person out.
  */
 export function staleCheeseIdSession(authTime: unknown, last: FamilySignOut | null | undefined): boolean {
-  if (!last) return false
-  return !(typeof authTime === 'number' && authTime >= last.at)
+  if (!last || authTime === undefined || authTime === null || authTime === '') return false
+  const t = Number(authTime)
+  return !(Number.isFinite(t) && t >= last.at)
 }
 
 /**

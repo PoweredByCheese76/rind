@@ -119,8 +119,11 @@ describe('signing out everywhere (the family sign-out record)', () => {
   it('refuses a Cheese ID session begun before the last sign-out, and only then', () => {
     const last = { seq: 7, sub: 'u', at: 1000 }
     expect(staleCheeseIdSession(999, last)).toBe(true)
-    expect(staleCheeseIdSession(undefined, last)).toBe(true)
-    expect(staleCheeseIdSession('1001', last)).toBe(true)
+    expect(staleCheeseIdSession(undefined, last)).toBe(false)
+    expect(staleCheeseIdSession(null, last)).toBe(false)
+    expect(staleCheeseIdSession('1001', last)).toBe(false)
+    expect(staleCheeseIdSession('999', last)).toBe(true)
+    expect(staleCheeseIdSession('soon', last)).toBe(true)
     expect(staleCheeseIdSession(1000, last)).toBe(false)
     expect(staleCheeseIdSession(5, null)).toBe(false)
     expect(staleCheeseIdSession(5, undefined)).toBe(false)
