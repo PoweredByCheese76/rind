@@ -2,7 +2,8 @@
 // The right edge of the top bar: the person. Signed in, their initial opens
 // one menu that is the same in every app: who they are, the shared account
 // page, this app's own settings, the light/dark choice that follows them
-// across the family, the shared policies and Sign out. Signed out, the same
+// across the family and Sign out. (The policies are in the help menu,
+// CheeseHelp, beside it.) Signed out, the same
 // menu offers "Continue with Cheese ID" instead.
 //
 // The app supplies what only it knows: `user`, where its sign-in and settings
@@ -17,7 +18,6 @@
 // Admins also get "Powered by Cheese admin": shown when the app says so
 // (`admin`, from its Cheese ID groups claim) or the admin app does
 // (useCheeseAdmin), in every app, signed in here or not.
-import { LEGAL_LINKS } from '../utils/family'
 import { THEMES, type CheeseTheme } from '../utils/theme'
 import type { CheeseSignOut } from '../../shared/utils/sso'
 
@@ -27,7 +27,7 @@ const props = defineProps<{
   settingsTo?: string
   /** True when the app opens its settings itself, on `settings`, instead of at a route. */
   settings?: boolean
-  /** For an app with no sign-in at all: the menu keeps appearance and policies. */
+  /** For an app with no sign-in at all: the menu keeps appearance. */
   noSignIn?: boolean
   /** For an app whose accounts are its own, not Cheese ID: plain "Sign in", and no link to the shared account page. */
   localAccount?: boolean
@@ -41,6 +41,9 @@ const initial = computed(() => props.user?.name.trim().charAt(0).toUpperCase() |
 const NuxtLink = resolveComponent('NuxtLink')
 const adminHere = useCheeseAdmin()
 const showAdmin = computed(() => !!cheese.admin && (props.admin || adminHere.value))
+// An app with no sign-in, one scheme and nothing of its own to add has nothing to put in the menu.
+const slots = useSlots()
+const empty = computed(() => !props.user && props.noSignIn && cheese.scheme !== 'both' && !showAdmin.value && !slots.default)
 // Sign out here is sign out everywhere; signing out in another app ends this one's session too.
 const signOutEverywhere = useCheeseSignOut()
 function signOut() {
@@ -51,7 +54,7 @@ useCheeseSessionGuard(() => props.user, () => emit('sign-out', { everywhere: fal
 </script>
 
 <template>
-  <CheesePopover class="cheese-account-menu" align="end" :label="user ? `${user.name}: profile and settings` : 'Profile and settings'">
+  <CheesePopover v-if="!empty" class="cheese-account-menu" align="end" :label="user ? `${user.name}: profile and settings` : 'Profile and settings'">
     <template #trigger>
       <span v-if="user" class="ch-avatar">{{ initial }}</span>
       <svg v-else class="ch-nobody" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="9" r="3.6" /><path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5" /></svg>
@@ -86,9 +89,6 @@ useCheeseSessionGuard(() => props.user, () => emit('sign-out', { everywhere: fal
         </span>
       </div>
     </div>
-    <nav class="ch-legal" aria-label="Powered by Cheese policies">
-      <a v-for="l in LEGAL_LINKS" :key="l.path" :href="`${cheese.home}${l.path}`">{{ l.label }}</a>
-    </nav>
     <div v-if="user" class="ch-group">
       <button type="button" class="ch-row" @click="signOut">Sign out</button>
     </div>
@@ -115,14 +115,9 @@ a.ch-row:hover, button.ch-row:hover, .ch-group :slotted(a:hover), .ch-group :slo
 .ch-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--cheese-hover); }
 .ch-seg button { min-height: 28px; margin: 0; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--cheese-quiet); background: none; border: 0; border-radius: 7px; cursor: pointer; }
 .ch-seg button[aria-pressed="true"] { background: var(--cheese-paper); color: var(--cheese-ink); box-shadow: 0 0 0 1px var(--cheese-rule); }
-.ch-legal { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; padding: 8px 8px 4px; border-top: 1px solid var(--cheese-rule); font-size: 12px; }
-.ch-legal a { color: var(--cheese-quiet); text-decoration: none; }
-.ch-legal a:hover { color: var(--cheese-ink); text-decoration: underline; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 @media (pointer: coarse) {
   .ch-row, .ch-signin, .ch-group :slotted(a), .ch-group :slotted(button) { min-height: 44px; }
   .ch-seg button { min-height: 38px; min-width: 44px; }
-  .ch-legal { row-gap: 0; padding-top: 0; padding-bottom: 0; }
-  .ch-legal a { display: inline-flex; align-items: center; box-sizing: border-box; min-width: 44px; min-height: 44px; }
 }
 </style>

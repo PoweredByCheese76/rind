@@ -14,6 +14,7 @@ const picked = ref('')
       <a href="#">Accounts</a>
       <a href="#">Spending</a>
       <template #tools><button type="button" @click="me = { name: 'Brie', email: 'brie@example.com' }">Sign in again</button></template>
+      <template #help><a href="#">Take the tour</a></template>
     </CheeseTopBar>
     <main style="padding: 2rem; min-height: 50vh">The app's own pages go here. Theme picked: <output>{{ picked || 'none yet' }}</output></main>
     <!-- The older pull-down, kept for apps on an older pin. overflow: hidden, as some app headers have on phones. -->
