@@ -148,7 +148,9 @@ Each app's server:
 4. **Refuses a stale Cheese ID sign-in**: `staleCheeseIdSession(claims.auth_time,
    await familyLastSignOut(sub))`. Kanidm's sign-out ends one browser's session, so another
    device's Cheese ID session outlives a sign-out; the app sends the page back, which ends that
-   session (`fetch(LOGOUT_REQUEST)`) and tries once more.
+   session and tries once more. `staleCheeseIdSignIn(claims)` does the asking in one call; the
+   sign-in page calls `useCheeseIdStaleRetry()(start)`, which ends Kanidm's session on this device
+   and calls `start` once per tab (false once tried: show a message).
 
 Every helper fails open: with the admin down or no `FAMILY_TOKEN`, sign-in works and a sign-out
 reaches the other devices once the record is back. Server only; `FAMILY_URL` defaults to

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, familyLastSignOut, familyLatest, familySignOut, sessionEnded, signedInCookies, staleCheeseIdSession, signedOutCookies, silentClaim } from '../shared/utils/sso'
+import { SESSION, SIGNED_IN, SIGNED_OUT, SILENT, cookieString, readStamp, familyLastSignOut, familyLatest, familySignOut, sessionEnded, staleCheeseIdSignIn, signedInCookies, staleCheeseIdSession, signedOutCookies, silentClaim } from '../shared/utils/sso'
 
 const NOW = 1_800_000_000
 const jar = (c: Record<string, string | number>) => Object.entries(c).map(([k, v]) => `${k}=${v}`).join('; ')
@@ -137,6 +137,17 @@ describe('signing out everywhere (the family sign-out record)', () => {
     expect(url).toBe('https://admin.test/api/family/sign-outs')
     expect(init.method).toBe('POST')
     expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${'t'.repeat(40)}`)
+  })
+
+  it('checks a sign-in\'s claims against that person\'s last sign-out, failing open', async () => {
+    vi.stubEnv('FAMILY_TOKEN', 't'.repeat(40))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ latest: 9, items: [{ seq: 9, sub: 'u', at: 100 }] }))))
+    expect(await staleCheeseIdSignIn({ sub: 'u', auth_time: 99 })).toBe(true)
+    expect(await staleCheeseIdSignIn({ sub: 'u', auth_time: 100 })).toBe(false)
+    expect(await staleCheeseIdSignIn({ auth_time: 1 })).toBe(false)
+    expect(await staleCheeseIdSignIn(null)).toBe(false)
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('down') }))
+    expect(await staleCheeseIdSignIn({ sub: 'u', auth_time: 1 })).toBe(false)
   })
 
   it('reads an unreachable record as unknown, not as no sign-outs', async () => {

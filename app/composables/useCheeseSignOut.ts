@@ -46,8 +46,33 @@ export function useCheeseSessionGuard(user: () => unknown, onEnded: () => void) 
   })
   onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible))
   watch(user, (now, before) => {
-    if (now && !before) check()
+    if (now && !before) {
+      check()
+      // Signed in: a later stale Cheese ID session may be ended and retried once again.
+      sessionStorage.removeItem(STALE_RETRY)
+    }
     // Signed out here (or the session ran out): the next sign-in starts afresh.
     if (!now && before) document.cookie = cookieString(SESSION, '', location.hostname, { maxAge: 0 })
   })
+}
+
+const STALE_RETRY = 'cheese-stale-retry'
+
+/**
+ * For the sign-in page, when the app's server refused a Cheese ID sign-in
+ * from a session begun before the person last signed out everywhere
+ * (`staleCheeseIdSession`): a Cheese ID session on this device that the
+ * sign-out couldn't reach. Ends it (Kanidm's /ui/logout) and calls `start`,
+ * the app's Cheese ID sign-in, once per tab until a sign-in succeeds; false
+ * when it has already tried (show the app's message instead).
+ */
+export function useCheeseIdStaleRetry() {
+  const { cheese } = useAppConfig()
+  return async function retry(start: () => void): Promise<boolean> {
+    if (!import.meta.client || !cheese.cheeseId || sessionStorage.getItem(STALE_RETRY)) return false
+    sessionStorage.setItem(STALE_RETRY, '1')
+    await fetch(`${cheese.cheeseId}/ui/logout`, LOGOUT_REQUEST).catch(() => { /* unreachable: the sign-in asks again */ })
+    start()
+    return true
+  }
 }
