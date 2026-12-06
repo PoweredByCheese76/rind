@@ -11,5 +11,6 @@ export default defineAppConfig({
     appsUrl: 'https://poweredbycheese.com/apps.json',
     admin: 'https://admin.poweredbycheese.com',
     cheeseId: 'https://auth.poweredbycheese.com',
+    support: 'https://buymeacoffee.com/poweredbycheese',
   },
 })
