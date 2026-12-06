@@ -12,7 +12,6 @@ minimumReleaseAge: 10080
 # Remove each on its date, when it has waited 7 days anyway.
 minimumReleaseAgeExclude:
   - tar@8.0.4 # remove on 2026-12-06 (six HIGH advisories on every tar 7.x; the fix is tar 8 (G's OK, 2026-12-02))
-  - cross-spawn@7.1.2 # remove on 2026-12-06 (GHSA-ghv9-86vm-4v8m, below)
 trustPolicy: no-downgrade
 
 # Security floors for transitive dependencies: each names its advisory.
