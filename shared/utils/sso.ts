@@ -130,6 +130,13 @@ export function sessionEnded(cookies: string | null | undefined, now = nowSecond
   return out !== null && began !== null && began < out
 }
 
+/** Whether the person's last word anywhere in the family was signing out (not since signed in through Cheese ID). */
+export function signedOutLast(cookies: string | null | undefined, now = nowSeconds()): boolean {
+  const signedIn = readStamp(cookies, SIGNED_IN, now)
+  const signedOut = readStamp(cookies, SIGNED_OUT, now)
+  return signedOut !== null && (signedIn === null || signedOut >= signedIn)
+}
+
 /**
  * Whether a signed-out app may try a silent sign-in now, as the value to put
  * in its SILENT cookie (`silentClaimCookie`) before it goes, or null for no.
@@ -138,10 +145,8 @@ export function sessionEnded(cookies: string | null | undefined, now = nowSecond
  * app brings the others along.
  */
 export function silentClaim(cookies: string | null | undefined, now = nowSeconds()): string | null {
-  const signedIn = readStamp(cookies, SIGNED_IN, now)
-  const signedOut = readStamp(cookies, SIGNED_OUT, now)
-  if (signedOut !== null && (signedIn === null || signedOut >= signedIn)) return null
-  const claim = String(signedIn ?? 0)
+  if (signedOutLast(cookies, now)) return null
+  const claim = String(readStamp(cookies, SIGNED_IN, now) ?? 0)
   return readCookie(cookies, SILENT) === claim ? null : claim
 }
 
