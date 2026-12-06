@@ -48,4 +48,10 @@ describe('Cheese Center paths', () => {
     const { ACCOUNT_PATH, HELP_PATH, ABOUT_PATH } = await import('../app/utils/family')
     expect([ACCOUNT_PATH, HELP_PATH, ABOUT_PATH]).toEqual(['/account', '/help', '/about'])
   })
+
+  it('opens feedback on the contact form, naming the app', async () => {
+    const { feedbackPath } = await import('../app/utils/family')
+    expect(feedbackPath('sat_track')).toBe('/contact?topic=feedback&app=sat_track')
+    expect(feedbackPath()).toBe('/contact?topic=feedback')
+  })
 })

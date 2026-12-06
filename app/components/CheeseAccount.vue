@@ -20,7 +20,7 @@
 // (`admin`, from its Cheese ID groups claim) or the admin app does
 // (useCheeseAdmin), in every app, signed in here or not.
 import { THEMES, type CheeseTheme } from '../utils/theme'
-import { ACCOUNT_PATH } from '../utils/family'
+import { ACCOUNT_PATH, feedbackPath } from '../utils/family'
 import type { CheeseSignOut } from '../../shared/utils/sso'
 
 const props = defineProps<{
@@ -89,6 +89,7 @@ useCheeseSessionGuard(() => props.user, () => emit('sign-out', { everywhere: fal
       <p class="ch-head">Everywhere</p>
       <a v-if="user && !localAccount" class="ch-row" :href="`${cheese.home}${ACCOUNT_PATH}`"><span>Cheese ID and all settings</span><small>every app</small></a>
       <a v-if="showAdmin" class="ch-row" :href="cheese.admin"><span>Powered by Cheese admin</span><small>all apps</small></a>
+      <a class="ch-row" :href="`${cheese.home}${feedbackPath(cheese.app)}`"><span>Send feedback</span><small v-if="cheese.name">about {{ cheese.name }}</small></a>
       <div v-if="cheese.scheme === 'both'" class="ch-row ch-theme" role="group" aria-label="Appearance">
         <span>Appearance</span>
         <span class="ch-seg">
