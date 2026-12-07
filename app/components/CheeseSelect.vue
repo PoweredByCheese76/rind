@@ -16,7 +16,8 @@ const model = defineModel<string | number | null>()
 
 <style scoped>
 .cheese-select {
-  box-sizing: border-box; width: 100%; min-height: var(--cheese-control); margin: 0; padding: 0 8px;
+  /* height: Safari ignores a select's min-height. */
+  box-sizing: border-box; width: 100%; height: var(--cheese-control); margin: 0; padding: 0 8px;
   font: inherit; color: var(--cheese-ink); background: var(--cheese-paper); border: 1px solid color-mix(in srgb, var(--cheese-quiet) 70%, var(--cheese-paper)); border-radius: var(--cheese-radius);
 }
 .cheese-select[aria-invalid] { border-color: var(--cheese-bad); }
