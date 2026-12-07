@@ -60,7 +60,7 @@ function apply(theme: 'light' | 'dark' | 'system') {
               <CheeseField v-model="name" label="Name" hint="As it says on the box" data-cheese-search />
               <CheeseField label="Email" error="That isn't an email address" model-value="brie@" type="email" />
               <CheeseSelect v-model="room" label="Room" :options="[{ value: 'attic', label: 'Attic' }, { value: 'hall', label: 'Hall' }]" />
-              <div class="row"><CheeseButton type="submit" kind="primary">Save</CheeseButton><CheeseButton kind="danger">Delete</CheeseButton><CheeseButton loading>Saving</CheeseButton></div>
+              <div class="row"><CheeseButton type="submit" kind="primary">Save</CheeseButton><CheeseButton kind="danger">Delete</CheeseButton><CheeseButton loading>Saving</CheeseButton><CheeseButton href="#opening" loading>Opening</CheeseButton><CheeseButton to="#going" loading>Going</CheeseButton></div>
             </form>
           </CheeseCard>
         </div>

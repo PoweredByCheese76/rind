@@ -15,11 +15,19 @@ const props = withDefaults(defineProps<{
 }>(), { kind: 'secondary', type: 'button', to: undefined, href: undefined })
 const NuxtLink = resolveComponent('NuxtLink')
 const is = computed(() => props.to ? NuxtLink : props.href ? 'a' : 'button')
-const attrs = computed(() => props.to
-  ? { to: props.to }
-  : props.href
-    ? { href: props.href }
-    : { type: props.type, disabled: props.disabled || props.loading, 'aria-busy': props.loading || undefined })
+const off = computed(() => props.disabled || props.loading)
+const attrs = computed(() => ({
+  'aria-busy': props.loading || undefined,
+  ...(props.to || props.href
+    ? { ...(props.to ? { to: props.to } : { href: props.href }), 'aria-disabled': off.value || undefined, 'onClickCapture': stopWhenOff }
+    : { type: props.type, disabled: off.value }),
+}))
+// A link has no `disabled`. The click that starts the loading still goes through: this is only read by the next one.
+function stopWhenOff(e: Event) {
+  if (!off.value) return
+  e.preventDefault()
+  e.stopImmediatePropagation()
+}
 </script>
 
 <template>
@@ -41,7 +49,7 @@ const attrs = computed(() => props.to
 .is-quiet { background: none; border-color: transparent; }
 .is-danger { color: var(--cheese-bad); border-color: var(--cheese-bad); }
 .is-block { display: flex; width: 100%; }
-.cheese-button:disabled { opacity: .55; cursor: default; }
+.cheese-button:disabled, .cheese-button[aria-disabled] { opacity: .55; cursor: default; }
 .cheese-button.is-loading { opacity: .8; cursor: progress; }
 .cheese-button:focus-visible { outline: 2px solid var(--cheese-accent); outline-offset: 2px; }
 .ch-spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cheese-spin .8s linear infinite; }
