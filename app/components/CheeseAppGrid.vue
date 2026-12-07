@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The left edge of the top bar: the Powered by Cheese mark. It opens where
-// you can go: every app in the family (this one marked), then the family's
+// you can go: the apps this person can open (CheeseAppTiles), then the family's
 // own pages (home, About, Help and legal, opened at this app's section), and
 // the policies as one quiet line at the foot. G (2026-12-06): no separate "?"
 // menu; help and legal belong to the Powered by Cheese family.
@@ -16,7 +16,6 @@ const helpHref = computed(() => `${cheese.home}${HELP_PATH}${cheese.app ? `#${ch
       <span class="ch-mark"><CheeseMark :size="22" /></span>
     </template>
     <template #default="{ dark }">
-      <p class="ch-head">Apps</p>
       <CheeseAppTiles :dark="dark" />
       <nav class="ch-group" aria-label="Powered by Cheese">
         <p class="ch-head">Powered by Cheese</p>

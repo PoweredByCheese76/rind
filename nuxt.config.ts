@@ -1,7 +1,8 @@
 // The Powered by Cheese family layer. An app adds
 //   extends: ['github:PoweredByCheese76/rind#v1']
 // to its nuxt.config.ts and names itself in app.config.ts (see README.md).
-// Rind only adds things around an app's pages; it never restyles them.
+// Rind adds things around an app's pages. It restyles them only for an app
+// that asks for the design system (`cheese.system`).
 import { fileURLToPath } from 'node:url'
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))

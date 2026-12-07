@@ -17,6 +17,10 @@ declare global {
     accent: { light: string, dark: string }
     /** 'both' follows the app's light/dark choice; 'light' or 'dark' pins Rind's parts. */
     scheme: 'both' | 'light' | 'dark'
+    /** Put the Cheese design system's tokens and page baseline on the whole app (cheese.css); false leaves the app's look alone. */
+    system: boolean
+    /** 'compact' is for dense tools: 14px text and 32px controls (44px on touch). Needs `system`. */
+    density: 'normal' | 'compact'
     /** The family home page and the shared pages. */
     home: string
     /** Where the app switcher reads the list of apps (served by the home page). */

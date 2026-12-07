@@ -1,32 +1,87 @@
 <script setup lang="ts">
-// The top bar as an app uses it, signed in and signed out, then the older parts.
+// The design system as an app with `cheese.system` uses it, signed in and signed out, then the older menu.
 const me = ref<{ name: string, email: string } | null>({ name: 'Brie Larson-Smith', email: 'brie@example.com' })
 const picked = ref('')
+const compact = ref(false)
+useHead({ htmlAttrs: { class: computed(() => compact.value ? 'cheese-compact' : '') } })
+const tab = ref('parts')
+const dialog = ref(false)
+const name = ref('HVAC filter')
+const room = ref('attic')
+const { show } = useCheeseToast()
+useCheeseKeys([{ keys: 'n', does: 'Add an item' }])
+// As an app's sign-in callback does: without its cookies, the session guard ends a sign-in that follows a sign-out.
+function signIn() {
+  for (const c of signedInCookies(location.hostname, nowSeconds(), document.cookie)) document.cookie = c
+  me.value = { name: 'Brie', email: 'brie@example.com' }
+}
+function apply(theme: 'light' | 'dark' | 'system') {
+  picked.value = theme
+  if (theme === 'system') delete document.documentElement.dataset.theme
+  else document.documentElement.dataset.theme = theme
+}
 </script>
 
 <template>
   <div>
-    <CheeseTopBar
-      :user="me" sign-in-to="/login" settings-to="/settings"
-      @sign-out="me = null" @theme="picked = $event"
-    >
-      <a href="#" aria-current="page">Overview</a>
-      <a href="#">Accounts</a>
-      <a href="#">Spending</a>
-      <template #tools><button type="button" @click="me = { name: 'Brie', email: 'brie@example.com' }">Sign in again</button></template>
+    <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" @sign-out="me = null" @theme="apply">
+      <template v-if="me">
+        <a href="#" aria-current="page">Overview</a>
+        <a href="#">Accounts</a>
+        <a href="#">Spending</a>
+      </template>
       <template #help><a href="#">Take the tour</a></template>
     </CheeseTopBar>
-    <main style="padding: 2rem; min-height: 50vh">The app's own pages go here. Theme picked: <output>{{ picked || 'none yet' }}</output></main>
+    <main v-if="me" class="page">
+      <CheesePageHeader title="Overview" :lede="`Theme picked: ${picked || 'none yet'}`">
+        <CheeseButton @click="compact = !compact">Compact</CheeseButton>
+        <CheeseButton kind="primary" @click="dialog = true">Add an item</CheeseButton>
+      </CheesePageHeader>
+      <CheeseTabs v-model="tab" label="Samples" :tabs="[{ id: 'parts', label: 'Parts' }, { id: 'denied', label: 'No access' }]">
+        <div v-if="tab === 'parts'" class="cards">
+          <CheeseCard title="Upcoming" flush>
+            <template #actions><a href="#">See all</a></template>
+            <CheeseTable label="Upcoming tasks">
+              <thead><tr><th>Task</th><th>State</th><th class="num">Cost</th></tr></thead>
+              <tbody>
+                <tr><td>Replace HVAC filter</td><td><span class="cheese-chip warn">Due soon</span></td><td class="num">$24.00</td></tr>
+                <tr><td>Test smoke alarms</td><td><span class="cheese-chip good">Done</span></td><td class="num">$0.00</td></tr>
+                <tr><td>Clean gutters</td><td><span class="cheese-chip bad">Overdue</span></td><td class="num">$180.00</td></tr>
+              </tbody>
+            </CheeseTable>
+          </CheeseCard>
+          <CheeseCard title="Documents" flush>
+            <CheeseEmpty title="No documents yet" text="Add a warranty or a manual and it shows up here.">
+              <CheeseButton @click="show('Nothing to add in the playground', 'bad')">Add a document</CheeseButton>
+            </CheeseEmpty>
+          </CheeseCard>
+          <CheeseCard title="Form">
+            <form class="form" @submit.prevent="show('Saved', 'good')">
+              <CheeseField v-model="name" label="Name" hint="As it says on the box" data-cheese-search />
+              <CheeseField label="Email" error="That isn't an email address" model-value="brie@" type="email" />
+              <CheeseSelect v-model="room" label="Room" :options="[{ value: 'attic', label: 'Attic' }, { value: 'hall', label: 'Hall' }]" />
+              <div class="row"><CheeseButton type="submit" kind="primary">Save</CheeseButton><CheeseButton kind="danger">Delete</CheeseButton><CheeseButton loading>Saving</CheeseButton></div>
+            </form>
+          </CheeseCard>
+        </div>
+        <CheeseNoAccess v-else :email="me.email" note="It is by invitation." request="#" @sign-out="me = null" />
+      </CheeseTabs>
+      <CheeseDialog v-model:open="dialog" title="Add an item">
+        <CheeseField v-model="name" label="Name" />
+        <template #actions><CheeseButton @click="dialog = false">Cancel</CheeseButton><CheeseButton kind="primary" @click="dialog = false">Add</CheeseButton></template>
+      </CheeseDialog>
+    </main>
+    <CheeseGate v-else @sign-in="signIn" />
+    <CheeseToast />
     <!-- The older pull-down, kept for apps on an older pin. overflow: hidden, as some app headers have on phones. -->
-    <header style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid #ddd; overflow: hidden">
-      <CheeseMenu>
-        <template #account>
-          <CheeseSignIn :user="null" sign-in-to="/login" account-to="/settings" />
-        </template>
-      </CheeseMenu>
-      <strong>The older menu</strong>
-    </header>
-    <!-- Low on the screen, like a phone's bottom bar: the pull-down opens upwards. -->
-    <div style="position: fixed; bottom: 8px; left: 8px"><CheeseMenu class="low" /></div>
+    <footer class="older"><CheeseMenu /> The older menu</footer>
   </div>
 </template>
+
+<style>
+.page { max-width: 1080px; margin: 0 auto; padding: 24px 16px; }
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.form { display: grid; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.older { display: flex; align-items: center; gap: 8px; padding: 8px 16px; overflow: hidden; }
+</style>
