@@ -131,6 +131,12 @@ describe('using it', () => {
     expect(line! / size!).toBeGreaterThanOrEqual(1.3)
   })
 
+  it('keeps the large avatar large', async () => {
+    const { page } = await open()
+    await page.locator('.cheese-account-menu > button').click()
+    expect((await page.locator('.ch-avatar.ch-big').boundingBox())!.width).toBe(40)
+  })
+
   it('shows the shared sign-in screen once signed out', async () => {
     const { page } = await open()
     await page.locator('.cheese-account-menu > button').click()
