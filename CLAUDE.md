@@ -1,6 +1,6 @@
 # Rind
 
-The Powered by Cheese family layer (a Nuxt 4 layer apps extend from `github:PoweredByCheese76/rind#v1`). Usage and design: README.md.
+The Powered by Cheese family layer (a Nuxt 4 layer apps extend from `github:PoweredByCheese76/rind#v1.x.y`). Usage and design: README.md.
 ~/dev/CLAUDE.md applies too. This repository is public: nothing private goes in it.
 
 ## Stack
@@ -11,9 +11,14 @@ Nuxt 4 layer (components, composables, utils, app.config defaults, `--cheese-*` 
 
 ## Workflow
 - Branch, PR, CI on the Mac's org runner; a PR that touches `.github/workflows/` is merged by Claude with `gh pr merge --squash` once green.
-- Release: tag `v1.x.y` on main and move `v1` (`git tag -f v1 && git push -f origin v1`); apps follow `#v1`. A breaking change is `v2`.
+- Release: tag `v1.x.y` on main and push only that tag; every app pins an exact tag. Leave `v1` where it is unless G asks. A breaking change is `v2`.
 
 ## Gotchas
+- The design system is opt-in (`cheese.system`): a rule that reaches an app's own elements goes under `.cheese-app`, in `@layer cheese`, at zero specificity (`:where`), so the app always wins. Global class names are `cheese-*`; `ch-*` is for classes inside a component's scoped styles.
+- The dark tokens are written four times in cheese.css (two for the bar, two for the page: a chosen theme and the system's). Change them together; test/system.test.ts checks the page's pair and every accent's contrast.
+- `test/system-browser.test.ts` builds `.playground` and drives it in Chromium: stop `pnpm dev` first.
+- CheeseGate's `href` is a plain link, never a NuxtLink: the apps' Cheese ID start routes are server routes.
+- `cheese-apps` (the apps someone has been signed in to, last used first) is set by the bar and only orders or hides tiles; list it with the family's cookies on the privacy page.
 - Shared types (`CheeseMotif`, `CheeseConfig`, the `cheese` app config) live in `app/types/cheese.d.ts`, referenced from nuxt.config.ts's `prepare:types` hook: an app extending from GitHub gets Rind under node_modules, which its tsconfig excludes, so nothing in `app/` that isn't imported reaches its TypeScript project. `make consumer` checks this.
 - Paths in the layer's nuxt.config.ts must be absolute (`fileURLToPath(new URL(..., import.meta.url))`): relative ones resolve against the app. Don't import `@nuxt/kit` there: apps pulling the layer with giget don't install its dependencies.
 - The switcher fetches the home page's `/apps.json` from another origin: poweredbycheese.com must answer it with `Access-Control-Allow-Origin`, or every app logs a CORS error and the switcher falls back to `FAMILY`.

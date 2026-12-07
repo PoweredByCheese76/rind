@@ -3,6 +3,8 @@ export default defineAppConfig({
     app: 'homefile',
     name: 'Homefile',
     motif: 'gouda',
-    accent: { light: '#3b6b96', dark: '#5a9bcb' },
+    system: true,
+    density: 'compact',
+    accent: { light: '#3d7a5f', dark: '#5da882' },
   },
 })

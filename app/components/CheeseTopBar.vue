@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The one bar every app in the family shares, so moving between apps feels
-// like moving between rooms of one house. Left edge: the app grid, then this
+// like moving between rooms of one house.
 // Left edge: the Powered by Cheese mark (CheeseAppGrid: every app, then
 // home, About, Help and legal and the policies), then this app's cheese and
 // name. Middle: the app's own sections (default slot). (An app whose middle
@@ -64,6 +64,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
       <template v-if="$slots.help" #help><slot name="help" /></template>
       <slot name="menu" />
     </CheeseAccount>
+    <CheeseKeys v-if="cheese.system" />
   </header>
 </template>
 

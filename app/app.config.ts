@@ -7,6 +7,8 @@ export default defineAppConfig({
     motif: 'board',
     accent: { light: '#8A5A00', dark: '#F5C04A' },
     scheme: 'both',
+    system: false,
+    density: 'normal',
     home: 'https://poweredbycheese.com',
     appsUrl: 'https://poweredbycheese.com/apps.json',
     admin: 'https://admin.poweredbycheese.com',

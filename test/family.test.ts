@@ -14,8 +14,8 @@ describe('mergeApps', () => {
   })
 
   it('links an app with no URL of its own to its page on the home page', () => {
-    const [g] = mergeApps([{ name: 'Gather', app: 'gather', hobby: 'coding', status: 'building', path: '/coding/gather' }], 'https://poweredbycheese.com')
-    expect(g.url).toBe('https://poweredbycheese.com/coding/gather')
+    const [g] = mergeApps([{ name: 'New', app: 'new-app', hobby: 'coding', status: 'building', path: '/coding/new-app' }], 'https://poweredbycheese.com')
+    expect(g.url).toBe('https://poweredbycheese.com/coding/new-app')
   })
 
   it('gives an app Rind does not know yet the family look', () => {

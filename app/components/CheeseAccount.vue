@@ -21,6 +21,7 @@
 // (useCheeseAdmin), in every app, signed in here or not.
 import { THEMES, type CheeseTheme } from '../utils/theme'
 import { ACCOUNT_PATH, feedbackPath } from '../utils/family'
+import { recentCookie } from '../utils/recent'
 import type { CheeseSignOut } from '../../shared/utils/sso'
 
 const props = defineProps<{
@@ -56,6 +57,12 @@ function signOut() {
   emit('sign-out', { everywhere: true })
 }
 useCheeseSessionGuard(() => props.user, () => emit('sign-out', { everywhere: false }))
+// Signed in here: this app goes to the top of their apps, in every app's panel.
+function remember() {
+  if (props.user && cheese.app && !signedOutLast(document.cookie)) document.cookie = recentCookie(cheese.app, document.cookie, location.hostname)
+}
+onMounted(remember)
+watch(() => !!props.user, remember)
 </script>
 
 <template>

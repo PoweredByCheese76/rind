@@ -1,5 +1,18 @@
+/* Fraunces (SIL Open Font License, fonts/OFL.txt), the family's display face:
+   the app's name and page titles only. One 18 KB file, weight 600, Latin,
+   served by the app itself and preloaded by plugins/cheese-system.ts. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("./fonts/fraunces-600.woff2") format("woff2");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Rind's own tokens. Prefixed --cheese-* and used only by Rind's components,
-   so an app's styles (Nuxt UI, Tailwind or plain CSS) are never touched. */
+   so an app's styles (Nuxt UI, Tailwind or plain CSS) are never touched.
+   An app that sets `cheese.system: true` gets the same tokens on its whole
+   page (the second half of this file). */
 :root {
   --cheese-accent: var(--cheese-accent-light, var(--cheese-gold));
   --cheese-gold: #8a5a00;
@@ -12,7 +25,34 @@
   --cheese-font-display: "Fraunces", ui-serif, Georgia, serif;
   --cheese-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --cheese-font-data: "SF Mono", ui-monospace, Menlo, monospace;
+
+  /* The page under the cards (--cheese-paper is the surface of bar and cards). */
+  --cheese-page: #fbfaf7;
+  --cheese-on-accent: #ffffff;
+  /* Status only, never decoration, and never the accent. */
+  --cheese-good: #1f7a3a;
+  --cheese-warn: #8f5408;
+  --cheese-bad: #b3261e;
+
+  /* Space goes in steps of 4px. */
+  --cheese-space-1: 4px;
+  --cheese-space-2: 8px;
+  --cheese-space-3: 12px;
+  --cheese-space-4: 16px;
+  --cheese-space-5: 20px;
+  --cheese-space-6: 24px;
+  --cheese-space-8: 32px;
+  --cheese-space-12: 48px;
+  --cheese-radius: 8px;
+  --cheese-radius-card: 12px;
+  --cheese-radius-chip: 999px;
+  --cheese-control: 40px;
+  --cheese-text: 16px;
+  --cheese-text-small: 14px;
+  --cheese-title: 28px;
 }
+/* Touch screens: 44px (Apple's HIG), in either density. */
+@media (pointer: coarse) { :root, :root.cheese-compact { --cheese-control: 44px; } }
 .cheese-dark {
   --cheese-gold: #f5c04a;
   --cheese-gold-soft: #3a2f12;
@@ -50,3 +90,61 @@
     --cheese-accent: var(--cheese-accent-dark);
   }
 }
+
+/* The Cheese design system, for apps that set `cheese.system: true`.
+   plugins/cheese-system.ts puts `cheese-app` on <html> with the app's two
+   accents; `cheese-app-auto` (scheme 'both') follows the app's light/dark
+   choice the way the bar does, and a pinned dark app gets `cheese-dark`.
+   Being on <html>, the tokens reach the app's own CSS and anything teleported
+   to <body> (dialogs, toasts, the bar's panels). */
+:root.cheese-dark,
+:root.cheese-app-auto.dark, :root.cheese-app-auto[data-theme="dark"] {
+  --cheese-gold: #f5c04a;
+  --cheese-gold-soft: #3a2f12;
+  --cheese-paper: #1c1b19;
+  --cheese-ink: #eeeae0;
+  --cheese-quiet: #a39f94;
+  --cheese-rule: #2f2d29;
+  --cheese-hover: #2a2925;
+  --cheese-page: #141413;
+  --cheese-on-accent: #141413;
+  --cheese-good: #6fcf8a;
+  --cheese-warn: #f0b35a;
+  --cheese-bad: #ff8a80;
+  --cheese-accent: var(--cheese-accent-dark);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root.cheese-app-auto:not(.light, [data-theme="light"]) {
+    --cheese-gold: #f5c04a;
+    --cheese-gold-soft: #3a2f12;
+    --cheese-paper: #1c1b19;
+    --cheese-ink: #eeeae0;
+    --cheese-quiet: #a39f94;
+    --cheese-rule: #2f2d29;
+    --cheese-hover: #2a2925;
+    --cheese-page: #141413;
+    --cheese-on-accent: #141413;
+    --cheese-good: #6fcf8a;
+    --cheese-warn: #f0b35a;
+    --cheese-bad: #ff8a80;
+    --cheese-accent: var(--cheese-accent-dark);
+    color-scheme: dark;
+  }
+}
+/* Dense tools (Chartbench, Space Tasking): `cheese.density: 'compact'`. */
+:root.cheese-compact { --cheese-text: 14px; --cheese-text-small: 13px; --cheese-title: 20px; }
+@media (pointer: fine) { :root.cheese-compact { --cheese-control: 32px; } }
+
+/* The page itself, in a layer and at no specificity: any rule of the app's wins. */
+@layer cheese {
+  :where(.cheese-app) :where(body) { margin: 0; background: var(--cheese-page); color: var(--cheese-ink); font: var(--cheese-text)/1.5 var(--cheese-font-body); }
+  :where(.cheese-app) :where(a) { color: var(--cheese-accent); }
+  :where(.cheese-app) :where(:focus-visible) { outline: 2px solid var(--cheese-accent); outline-offset: 2px; }
+}
+/* For markup that isn't worth a component. `cheese-` like the rest of the global names: the components' scoped classes are `ch-`. */
+.cheese-num { font-variant-numeric: tabular-nums; }
+.cheese-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--cheese-radius-chip); color: var(--cheese-quiet); font: 600 12px/1.4 var(--cheese-font-body); white-space: nowrap; }
+.cheese-chip.good { color: var(--cheese-good); }
+.cheese-chip.warn { color: var(--cheese-warn); }
+.cheese-chip.bad { color: var(--cheese-bad); }

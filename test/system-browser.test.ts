@@ -1,0 +1,134 @@
+// The design system in a real browser: the playground, built as an app is
+// (the server's first page, hashed files), then used.
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { createServer } from 'node:net'
+import { fileURLToPath } from 'node:url'
+import { chromium, type Browser, type BrowserContextOptions } from 'playwright-core'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+let server: ChildProcess
+let browser: Browser
+let base = ''
+
+const freePort = () => new Promise<number>((done) => {
+  const s = createServer().listen(0, '127.0.0.1', () => {
+    const { port } = s.address() as { port: number }
+    s.close(() => done(port))
+  })
+})
+
+beforeAll(async () => {
+  // Not vitest's NODE_ENV=test: the build an app ships.
+  const env = { ...process.env, NODE_ENV: 'production', VITEST: undefined }
+  execFileSync('pnpm', ['exec', 'nuxt', 'build', '.playground'], { cwd: root, env, stdio: 'pipe' })
+  const port = await freePort()
+  base = `http://127.0.0.1:${port}`
+  server = spawn('node', ['.playground/.output/server/index.mjs'], { cwd: root, env: { ...env, PORT: String(port), HOST: '127.0.0.1' }, stdio: 'ignore' })
+  await vi.waitFor(async () => expect((await fetch(base)).status).toBe(200), { timeout: 20_000, interval: 100 })
+  browser = await chromium.launch()
+}, 180_000)
+afterAll(async () => {
+  await browser?.close()
+  server?.kill()
+})
+
+/** The playground in a page of its own, hydrated, with the family's other sites answered here. */
+async function open(options: BrowserContextOptions = {}, cookies: Record<string, string> = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options })
+  await context.addCookies(Object.entries(cookies).map(([name, value]) => ({ name, value, url: base })))
+  await context.route(url => url.hostname.endsWith('poweredbycheese.com'), route => route.fulfill({
+    json: route.request().url().endsWith('/api/whoami') ? { admin: false } : [],
+    headers: { 'access-control-allow-origin': base, 'access-control-allow-credentials': 'true' },
+  }))
+  const page = await context.newPage()
+  const problems: string[] = []
+  page.on('console', m => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
+  page.on('pageerror', e => problems.push(e.message))
+  await page.goto(base)
+  await page.waitForFunction(() => (document.querySelector('#__nuxt') as unknown as { __vue_app__?: unknown }).__vue_app__)
+  return { page, problems }
+}
+
+describe('the design system in the page', () => {
+  it('is in the server\'s first page, with the font it preloads', async () => {
+    const html = await (await fetch(base)).text()
+    expect(html).toMatch(/<html[^>]*class="[^"]*cheese-app cheese-app-auto/)
+    const font = html.match(/<link rel="preload"[^>]*href="([^"]+\.woff2)"/)![1]!
+    const res = await fetch(new URL(font, base))
+    expect([res.status, res.headers.get('content-type')]).toEqual([200, 'font/woff2'])
+  })
+
+  for (const [scheme, page0, ink] of [['light', 'rgb(251, 250, 247)', 'rgb(31, 29, 24)'], ['dark', 'rgb(20, 20, 19)', 'rgb(238, 234, 224)']] as const) {
+    it(`is ${scheme} with a ${scheme} system, and cleanly`, async () => {
+      const { page, problems } = await open({ colorScheme: scheme })
+      const read = (s: string, p: string) => page.locator(s).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), p)
+      expect(await read('body', 'background-color')).toBe(page0)
+      expect(await read('h1', 'color')).toBe(ink)
+      expect(await page.evaluate(() => document.fonts.load('600 18px Fraunces').then(f => f.length))).toBe(1)
+      expect(problems).toEqual([])
+    })
+  }
+
+  it('follows the app\'s own light or dark choice over the system\'s', async () => {
+    const { page } = await open({ colorScheme: 'dark' }, { 'cheese-theme': 'light' })
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(251, 250, 247)')
+  })
+
+  it('gives controls 40px, 32px when compact and 44px on touch', async () => {
+    const height = async (options: BrowserContextOptions, compact = false) => {
+      const { page } = await open(options)
+      if (compact) {
+        await page.getByRole('button', { name: 'Compact' }).click()
+        await page.locator('html.cheese-compact').waitFor()
+      }
+      return page.getByRole('button', { name: 'Add an item' }).evaluate(el => el.getBoundingClientRect().height)
+    }
+    expect(await height({})).toBe(40)
+    expect(await height({}, true)).toBe(32)
+    expect(await height({ hasTouch: true, isMobile: true }, true)).toBe(44)
+  })
+
+  it('never scrolls sideways on a phone', async () => {
+    const { page } = await open({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+})
+
+describe('using it', () => {
+  it('goes to search on "/" and lists the keys on "?", except while typing', async () => {
+    const { page } = await open()
+    await page.keyboard.press('/')
+    const search = page.locator('[data-cheese-search]')
+    expect(await search.evaluate(el => el === document.activeElement)).toBe(true)
+    await page.keyboard.type('?/')
+    expect(await search.inputValue()).toContain('?/')
+    await search.blur()
+    await page.keyboard.press('?')
+    const keys = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+    await keys.getByText('Add an item').waitFor()
+    await page.keyboard.press('Escape')
+    await keys.waitFor({ state: 'hidden' })
+  })
+
+  it('shows the shared sign-in screen once signed out', async () => {
+    const { page } = await open()
+    await page.locator('.cheese-account-menu > button').click()
+    await page.getByRole('button', { name: 'Sign out of all apps' }).click()
+    await page.getByRole('heading', { name: 'Sign in to Homefile' }).waitFor()
+    await page.getByRole('button', { name: 'Continue with Cheese ID' }).click()
+    await page.getByRole('heading', { name: 'Overview' }).waitFor()
+  })
+
+  it('offers the person\'s own apps first and leaves out what they can\'t open', async () => {
+    const at = Math.floor(Date.now() / 1000) - 60
+    const { page } = await open({}, { 'cheese-signed-in': String(at), 'cheese-apps': 'gather' })
+    await page.locator('.cheese-app-grid > button').click()
+    const yours = page.getByRole('region', { name: 'Your apps' })
+    // Homefile is the app in use, so its bar has just put it first.
+    expect((await yours.getByRole('link').allInnerTexts()).slice(0, 2)).toEqual(['Homefile', 'Gather'])
+    expect(await page.getByRole('link', { name: 'Chartbench' }).count()).toBe(0)
+    await yours.getByRole('link', { name: 'Space Tasking' }).hover()
+    await page.locator('link[rel="preconnect"][href="https://satellite.poweredbycheese.com"]').waitFor({ state: 'attached' })
+  })
+})

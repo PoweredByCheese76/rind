@@ -1,7 +1,10 @@
 # Rind
 
-The Powered by Cheese family layer. Every app on [poweredbycheese.com](https://poweredbycheese.com)
-keeps its own pages, colours and layout; Rind adds what they share around the edges:
+The Powered by Cheese family layer: the bar every app on
+[poweredbycheese.com](https://poweredbycheese.com) shares, and the design system their pages are
+built from. An app keeps its accent, its cheese and the layout it needs.
+
+Around the pages:
 
 - **CheeseTopBar**: the one bar every app shares. Left edge: the Powered by Cheese mark
   (**CheeseAppGrid**), which opens where you can go: every app in the family with its status,
@@ -37,18 +40,24 @@ keeps its own pages, colours and layout; Rind adds what they share around the ed
   CheeseTopBar's Sign out, so an app that uses the bar has the sign-out half for free.
 - **CheeseBadge**: an app's signature cheese drawn in its accent.
 
-Rind's styles use only `--cheese-*` variables and scoped CSS, so they never change an app's
-own look, whether it uses Nuxt UI, Tailwind or plain CSS.
+In the pages, for an app that opts in (below, "The design system"): **CheeseButton**,
+**CheeseField**, **CheeseSelect**, **CheeseCard**, **CheesePageHeader**, **CheeseEmpty**,
+**CheeseTable**, **CheeseTabs**, **CheeseDialog**, **CheeseToast** (`useCheeseToast`),
+**CheeseGate** (the one sign-in screen) and **CheeseNoAccess**.
+
+Without `cheese.system`, Rind's styles use only `--cheese-*` variables and scoped CSS, so they
+never change an app's own look, whether it uses Nuxt UI, Tailwind or plain CSS.
 
 ## Installation
 
 In the app's `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1'] })
+export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.10.0'] })
 ```
 
-The repository is public, so no token is needed. In the app's `app.config.ts`:
+Pin an exact release: a build cache can't see a moved tag. The repository is public, so no token
+is needed. In the app's `app.config.ts`:
 
 ```ts
 export default defineAppConfig({
@@ -56,8 +65,10 @@ export default defineAppConfig({
     app: 'homefile',              // repository name, lowercase
     name: 'Homefile',
     motif: 'gouda',               // board gouda cheddar stilton emmental parmigiano morbier chevre
-    accent: { light: '#3b6b96', dark: '#5a9bcb' },
+    accent: { light: '#3d7a5f', dark: '#5da882' },
     scheme: 'both',               // or 'light' / 'dark' for an app with one look
+    system: true,                 // the design system on the whole page
+    density: 'normal',            // or 'compact' for a dense tool
   },
 })
 ```
@@ -88,6 +99,45 @@ another app; an app pinned to one scheme gets no appearance row.
 add `https://poweredbycheese.com` to the app's `connect-src`. The home page answers it with
 `Access-Control-Allow-Origin`, so the browser lets any app read it; if the fetch fails, the
 switcher shows the list in `app/utils/family.ts`.
+
+The panel offers the apps the person can open: their own first, the last used at the top, then
+the ones open to everyone. An admins' app shows only to admins, and an invitation-only one only
+to admins and people who have been signed in to it. `cheese-apps` (a year, poweredbycheese.com)
+is how it knows: the names of the apps they were signed in to, set by each app's bar. Who can
+open an app is `access` in `apps.json` (`open`, `cheese-id`, `invite` or `admin`), or in
+`app/utils/family.ts` until the home page says. These lists only show or hide: each app checks
+for itself.
+
+## The design system
+
+`system: true` puts the `--cheese-*` tokens on `<html>`, so they reach the app's own CSS too,
+and gives the page its background, text and links in a layer any rule of the app's overrides.
+The app's accent is the bar's underline, the primary button, links and the selected section.
+
+| What | Token |
+| --- | --- |
+| Page, cards and bar, hover | `--cheese-page`, `--cheese-paper`, `--cheese-hover` |
+| Text, quiet text, lines | `--cheese-ink`, `--cheese-quiet`, `--cheese-rule` |
+| The app's accent, and text on it | `--cheese-accent`, `--cheese-on-accent` |
+| Status only | `--cheese-good`, `--cheese-warn`, `--cheese-bad` |
+| Space, in steps of 4px | `--cheese-space-1` (4px) to `-12` (48px) |
+| Corners: controls, cards, status chips | `--cheese-radius` (8px), `--cheese-radius-card` (12px), `--cheese-radius-chip` |
+| Control height | `--cheese-control`: 40px, 32px compact, 44px on touch |
+| Type | `--cheese-text` (16px, 14px compact), `--cheese-font-body`; `--cheese-font-display` (Fraunces, served by the app) for the app's name and page titles only |
+
+Light or dark follows the app, as the bar does. Numbers in columns use `class="num"` in a
+CheeseTable, or `cheese-num`; a status is `<span class="cheese-chip warn">Due soon</span>`.
+
+A signed-out page of an app that needs a Cheese ID is one component. `href` is the app's own
+start route; an app that starts the sign-in in the page listens for `@sign-in` instead:
+
+```vue
+<CheeseGate href="/api/auth/cheese-id/start" note="By invitation." :error="problem" />
+```
+
+Keys are the same everywhere: "/" goes to the first visible element marked
+`data-cheese-search` (a box is focused, a button pressed) and "?" lists the shortcuts, with any
+the app adds through `useCheeseKeys([{ keys: 'n', does: 'Add an item' }])`.
 
 ## Single sign-on
 
@@ -173,7 +223,7 @@ the app's privacy page.
 - `pnpm dev` shows the parts on their own (`.playground/`).
 - `make ci` runs the checks (lint, typecheck, tests, secret scan), as in every app. `make consumer`
   typechecks `.consumer/`, a small app extending Rind from under `node_modules` as the apps do.
-- Release: tag `v1.x.y` and move the `v1` tag; apps follow `#v1`. A breaking change is `v2`.
+- Release: tag `v1.x.y` on `main`; each app moves its own pin. A breaking change is `v2`.
 
 ## Design
 
