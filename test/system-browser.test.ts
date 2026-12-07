@@ -111,6 +111,26 @@ describe('using it', () => {
     await keys.waitFor({ state: 'hidden' })
   })
 
+  it('stops a loading link, as it does a loading button', async () => {
+    const { page } = await open()
+    for (const name of ['Opening', 'Going']) {
+      const link = page.getByRole('link', { name })
+      expect(await link.getAttribute('aria-disabled')).toBe('true')
+      await link.click({ force: true })
+      await link.press('Enter')
+    }
+    expect(new URL(page.url()).hash).toBe('')
+  })
+
+  it('leaves room in the bar on a phone for the letters below the line', async () => {
+    const { page } = await open({ viewport: { width: 390, height: 800 } })
+    const [line, size] = await page.locator('.ch-brand span').last().evaluate((e) => {
+      const s = getComputedStyle(e)
+      return [Number.parseFloat(s.lineHeight), Number.parseFloat(s.fontSize)]
+    })
+    expect(line! / size!).toBeGreaterThanOrEqual(1.3)
+  })
+
   it('shows the shared sign-in screen once signed out', async () => {
     const { page } = await open()
     await page.locator('.cheese-account-menu > button').click()

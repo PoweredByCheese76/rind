@@ -93,7 +93,8 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
   .cheese-topbar.phone-nav .ch-brand { flex: 1; min-width: 0; }
   .cheese-topbar.phone-nav .ch-sections { order: 9; flex: none; width: 100%; border-top: 1px solid var(--cheese-rule); }
   .ch-brand { margin-right: 4px; font-size: 17px; overflow: hidden; }
-  .ch-brand span { overflow: hidden; text-overflow: ellipsis; }
+  /* Room for a g or y: overflow would cut it off. */
+  .ch-brand span { overflow: hidden; line-height: 1.4; text-overflow: ellipsis; }
 }
 @media (pointer: coarse) { .ch-brand, .ch-sections :slotted(a), .ch-sections :slotted(button) { box-sizing: border-box; min-height: 44px; } }
 </style>

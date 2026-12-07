@@ -10,7 +10,8 @@ defineProps<{ label: string }>()
 </template>
 
 <style scoped>
-.cheese-table { overflow-x: auto; }
+/* relative: visually hidden text in a cell then scrolls with the table rather than widening the page. */
+.cheese-table { position: relative; overflow-x: auto; }
 .cheese-table:focus-visible { outline: 2px solid var(--cheese-accent); outline-offset: -2px; }
 table { width: 100%; border-collapse: collapse; color: var(--cheese-ink); font: var(--cheese-text-small)/1.45 var(--cheese-font-body); }
 table :deep(th) { padding: 8px 16px; color: var(--cheese-quiet); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--cheese-rule); }
