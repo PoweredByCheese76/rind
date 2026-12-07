@@ -116,7 +116,7 @@ watch(() => !!props.user, remember)
 
 <style scoped>
 .ch-avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--cheese-gold); color: var(--cheese-paper); font: 700 14px/1 var(--cheese-font-body); }
-.ch-avatar.big { width: 40px; height: 40px; font-size: 16px; flex: none; }
+.ch-avatar.ch-big { width: 40px; height: 40px; font-size: 16px; flex: none; }
 .ch-nobody { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .ch-who { display: flex; align-items: center; gap: 12px; padding: 8px; }
 .ch-names { display: flex; flex-direction: column; min-width: 0; }
