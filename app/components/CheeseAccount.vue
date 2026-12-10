@@ -78,7 +78,7 @@ watch(() => !!props.user, remember)
 </script>
 
 <template>
-  <CheesePopover class="cheese-account-menu" align="end" :label="user ? `${user.name}: settings, profile and help` : 'Settings and help'">
+  <CheesePopover class="cheese-account-menu" align="end" :label="user ? `${user.name}: profile and settings` : 'Profile and settings'">
     <template #trigger>
       <span v-if="user" class="ch-avatar">{{ initial }}</span>
       <svg v-else class="ch-nobody" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="9" r="3.6" /><path d="M5 19.5c1.2-3.4 4-5 7-5s5.8 1.6 7 5" /></svg>
