@@ -2,7 +2,7 @@
 // The right edge of the top bar: the person. Signed in, their initial opens
 // one short menu that is the same in every app (G, 2026-12-09: "App Settings", "Cheese Settings", Profile, Help and
 // Sign-out; everything else is on a page):
-//   App Settings     this app's own settings page (`settings-to`, or `settings`)
+//   App Settings     this app's own settings (`settings` + `@settings="openCheeseSettings()"`: CheeseSettings, the panel Chartbench's are; `settings-to` for a page)
 //   Cheese Settings  the Cheese Center, poweredbycheese.com/account: appearance,
 //                    feedback and each app's section
 //   Profile          their Cheese ID profile (name and email)

@@ -151,6 +151,53 @@ describe('using it', () => {
     expect(await page.getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('/help')
   })
 
+  it('opens App Settings over the page, as Chartbench does: sections on the left, Escape or outside closes', async () => {
+    const { page, problems } = await open()
+    await page.locator('.cheese-account-menu > button').click()
+    await page.getByRole('button', { name: 'App Settings' }).click()
+    const panel = page.getByRole('dialog', { name: 'Homefile settings' })
+    await panel.waitFor()
+    // The first section shows, and the URL says so; the page underneath is still there.
+    expect(await panel.getByRole('navigation').getByRole('button').allInnerTexts()).toEqual(['General', 'Alerts'])
+    expect(new URL(page.url()).searchParams.get('settings')).toBe('general')
+    await panel.getByLabel('Default room').waitFor()
+    await panel.getByRole('button', { name: 'Alerts' }).click()
+    await panel.getByLabel('Remind me about').waitFor()
+    expect(new URL(page.url()).searchParams.get('settings')).toBe('alerts')
+    await page.keyboard.press('Escape')
+    await panel.waitFor({ state: 'hidden' })
+    expect(new URL(page.url()).searchParams.get('settings')).toBeNull()
+    await page.getByRole('heading', { name: 'Overview' }).waitFor()
+    // A click outside closes it too.
+    await page.locator('.cheese-account-menu > button').click()
+    await page.getByRole('button', { name: 'App Settings' }).click()
+    await panel.waitFor()
+    await page.mouse.click(5, 795)
+    await panel.waitFor({ state: 'hidden' })
+    expect(problems).toEqual([])
+  })
+
+  it('opens App Settings from a link, at a section and the part of it named', async () => {
+    const { page } = await open()
+    await page.goto(`${base}/?settings=alerts#quiet-hours`)
+    const panel = page.getByRole('dialog', { name: 'Homefile settings' })
+    await panel.getByText('Quiet hours').waitFor()
+    await expect.poll(() => panel.getByText('Quiet hours').evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return box.top >= 0 && box.bottom <= innerHeight
+    })).toBe(true)
+  })
+
+  it('makes App Settings a full-screen sheet on a phone, its sections along the top', async () => {
+    const { page } = await open({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })
+    await page.goto(`${base}/?settings=general`)
+    const nav = page.getByRole('dialog', { name: 'Homefile settings' }).getByRole('navigation')
+    await nav.waitFor()
+    const [first, second] = await nav.getByRole('button').evaluateAll(els => els.map(e => e.getBoundingClientRect().top))
+    expect(first).toBe(second)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+
   it('shows the shared sign-in screen once signed out', async () => {
     const { page } = await open()
     await page.locator('.cheese-account-menu > button').click()

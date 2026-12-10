@@ -24,7 +24,7 @@ function apply(theme: 'light' | 'dark' | 'system') {
 
 <template>
   <div>
-    <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" help-to="/help" @sign-out="me = null" @theme="apply">
+    <CheeseTopBar :user="me" sign-in-to="/login" settings help-to="/help" @sign-out="me = null" @settings="openCheeseSettings()" @theme="apply">
       <template v-if="me">
         <a href="#" aria-current="page">Overview</a>
         <a href="#">Accounts</a>
@@ -71,6 +71,17 @@ function apply(theme: 'light' | 'dark' | 'system') {
       </CheeseDialog>
     </main>
     <CheeseGate v-else @sign-in="signIn" />
+    <!-- App Settings: the panel every app's settings open in. -->
+    <CheeseSettings :sections="[{ id: 'general', label: 'General' }, { id: 'alerts', label: 'Alerts', dot: 'warn' }]" title="Homefile settings">
+      <template #general>
+        <CheeseSelect v-model="room" label="Default room" :options="[{ value: 'attic', label: 'Attic' }, { value: 'hall', label: 'Hall' }]" />
+      </template>
+      <template #alerts>
+        <CheeseField v-model="name" label="Remind me about" />
+        <div style="height: 900px" />
+        <p id="quiet-hours">Quiet hours</p>
+      </template>
+    </CheeseSettings>
     <CheeseToast />
     <!-- The older pull-down, kept for apps on an older pin. overflow: hidden, as some app headers have on phones. -->
     <footer class="older"><CheeseMenu /> The older menu</footer>
