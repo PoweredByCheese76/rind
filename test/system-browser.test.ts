@@ -137,10 +137,21 @@ describe('using it', () => {
     expect((await page.locator('.ch-avatar.ch-big').boundingBox())!.width).toBe(40)
   })
 
+  it('keeps the account menu to five rows: App Settings, Cheese Settings, Profile, Help, Sign out', async () => {
+    const { page } = await open()
+    await page.locator('.cheese-account-menu > button').click()
+    const rows = page.locator('.cheese-popover-panel .ch-row')
+    await rows.first().waitFor()
+    expect(await rows.allInnerTexts()).toEqual(['App Settings', 'Cheese Settings', 'Profile', 'Help', 'Sign out'])
+    expect(await page.getByRole('link', { name: 'Cheese Settings' }).getAttribute('href')).toBe('https://poweredbycheese.com/account')
+    expect(await page.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('https://auth.poweredbycheese.com/ui/profile')
+    expect(await page.getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('/help')
+  })
+
   it('shows the shared sign-in screen once signed out', async () => {
     const { page } = await open()
     await page.locator('.cheese-account-menu > button').click()
-    await page.getByRole('button', { name: 'Sign out of all apps' }).click()
+    await page.getByRole('button', { name: 'Sign out' }).click()
     await page.getByRole('heading', { name: 'Sign in to Homefile' }).waitFor()
     await page.getByRole('button', { name: 'Continue with Cheese ID' }).click()
     await page.getByRole('heading', { name: 'Overview' }).waitFor()
