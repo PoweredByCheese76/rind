@@ -89,7 +89,9 @@ Then make the bar the app's header:
 (`aria-current="page"` or class `on` marks the current one); below 720px they are hidden
 unless `phone-nav`, since apps keep their own phone tab bar. `#center` replaces the sections with free-form content (a chart's
 symbol and price). `#tools` sits before the
-avatar. `help-to` is the app's own help page (a route or an address). An app without routes leaves out
+avatar. `help-to` is the app's own help page (a route or an address); an app whose help is a
+panel passes `help` and listens for `@help`. `guest-settings` keeps App Settings for someone
+signed out, for an app whose settings live on the device. An app without routes leaves out
 `sign-in-to` / `settings-to` and listens for `@sign-in` / `@settings` (with the `settings`
 prop). `no-sign-in` is for an app with no accounts, `local-account` for one whose accounts are
 its own rather than Cheese ID. `@theme` gives `'light'`,
