@@ -24,13 +24,12 @@ function apply(theme: 'light' | 'dark' | 'system') {
 
 <template>
   <div>
-    <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" @sign-out="me = null" @theme="apply">
+    <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" help-to="/help" @sign-out="me = null" @theme="apply">
       <template v-if="me">
         <a href="#" aria-current="page">Overview</a>
         <a href="#">Accounts</a>
         <a href="#">Spending</a>
       </template>
-      <template #help><a href="#">Take the tour</a></template>
     </CheeseTopBar>
     <main v-if="me" class="page">
       <CheesePageHeader title="Overview" :lede="`Theme picked: ${picked || 'none yet'}`">

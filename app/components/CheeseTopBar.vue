@@ -6,12 +6,11 @@
 // name. Middle: the app's own sections (default slot). (An app whose middle
 // is not a list of sections, such as a chart's symbol and price, fills
 // #center instead, unstyled.) Right edge: the app's own tools (#tools: search,
-// a bell) and the person (CheeseAccount: this app's settings and its own help
-// from #help, then Cheese ID, appearance and sign out of all apps). There is
-// no separate help menu (G, 2026-12-06). The bar looks
+// a bell) and the person (CheeseAccount: App Settings, Cheese Settings,
+// Profile, Help and Sign out, nothing else; G, 2026-12-09). The bar looks
 // and measures the same everywhere; an app shows through in its accent line,
 // its name and what it puts in the slots.
-//   <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" @sign-out="signOut" @theme="apply">
+//   <CheeseTopBar :user="me" sign-in-to="/login" settings-to="/settings" help-to="/help" @sign-out="signOut" @theme="apply">
 //     <NuxtLink to="/">Overview</NuxtLink> ...
 //     <template #tools><AppBell /></template>
 //   </CheeseTopBar>
@@ -27,6 +26,8 @@ defineProps<{
   signInTo?: string
   settingsTo?: string
   settings?: boolean
+  /** This app's own help page (CheeseAccount's Help row). */
+  helpTo?: string
   noSignIn?: boolean
   localAccount?: boolean
   /** Where the name leads; '/' by default. */
@@ -37,7 +38,7 @@ defineProps<{
   admin?: boolean
 }>()
 defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [how: CheeseSignOut], 'theme': [theme: CheeseTheme] }>()
-defineSlots<{ default?: () => unknown, center?: () => unknown, tools?: () => unknown, help?: () => unknown, menu?: () => unknown, brand?: () => unknown }>()
+defineSlots<{ default?: () => unknown, center?: () => unknown, tools?: () => unknown, brand?: () => unknown }>()
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
 // Both accents go to CSS, which picks one (cheese.css): right in the server's render, before any script.
@@ -58,12 +59,9 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
     <span v-else class="ch-sections" />
     <div v-if="$slots.tools" class="ch-tools"><slot name="tools" /></div>
     <CheeseAccount
-      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :no-sign-in="noSignIn" :local-account="localAccount" :admin="admin"
+      :user="user" :sign-in-to="signInTo" :settings-to="settingsTo" :settings="settings" :help-to="helpTo" :no-sign-in="noSignIn" :local-account="localAccount" :admin="admin"
       @settings="$emit('settings')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out', $event)" @theme="$emit('theme', $event)"
-    >
-      <template v-if="$slots.help" #help><slot name="help" /></template>
-      <slot name="menu" />
-    </CheeseAccount>
+    />
     <CheeseKeys v-if="cheese.system" />
   </header>
 </template>
