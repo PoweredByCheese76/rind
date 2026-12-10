@@ -7,11 +7,10 @@ built from. An app keeps its accent, its cheese and the layout it needs.
 Around the pages:
 
 - **CheeseTopBar**: the one bar every app shares. Left edge: the Powered by Cheese mark
-  (**CheeseAppGrid**), which opens where you can go: every app in the family with its status,
-  read from the home page's `/apps.json` (falling back to `app/utils/family.ts`), then the
-  family's own pages (home, About, and Help and legal opened at this app's section,
-  poweredbycheese.com/help#<app>) and the shared Terms, Privacy, Content policy and Contact as
-  one quiet line at the foot. Then the app's cheese and name. Middle: the app's own sections.
+  (**CheeseAppGrid**), which opens where you can go: Home (poweredbycheese.com) always at the
+  top, then every app in the family with its status, read from the home page's `/apps.json`
+  (falling back to `app/utils/family.ts`). Nothing else (G, 2026-12-10): Help is in the account
+  menu, and the policies are on the Help page. Then the app's cheese and name. Middle: the app's own sections.
   Right edge: the app's own tools and the person (**CheeseAccount**): who they are, then five
   rows (G, 2026-12-09): **App Settings** (this app's settings page,
   `settings-to` or `@settings`), **Cheese Settings** (the Cheese Center,

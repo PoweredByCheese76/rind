@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The one bar every app in the family shares, so moving between apps feels
 // like moving between rooms of one house.
-// Left edge: the Powered by Cheese mark (CheeseAppGrid: every app, then
-// home, About, Help and legal and the policies), then this app's cheese and
+// Left edge: the Powered by Cheese mark (CheeseAppGrid: Home, then every
+// app), then this app's cheese and
 // name. Middle: the app's own sections (default slot). (An app whose middle
 // is not a list of sections, such as a chart's symbol and price, fills
 // #center instead, unstyled.) Right edge: the app's own tools (#tools: search,
