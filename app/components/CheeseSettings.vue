@@ -111,9 +111,13 @@ watch(current, async (now, was) => {
   }
   if (now !== null) showAnchor()
 })
-// A link to ?settings=… from a page of the app, and leaving for another page.
-watch(() => route.query.settings, readUrl)
-watch(() => route.path, () => { if (state.value.section !== null && typeof route.query.settings !== 'string') close() })
+// Every move of the app's router: one to an address with ?settings=… opens
+// the panel there; any other (another page, or this one without it) closes it.
+// The panel's own changes to the address go around the router, so they don't come here.
+watch(() => route.fullPath, () => {
+  if (typeof route.query.settings === 'string') readUrl()
+  else if (state.value.section !== null) close()
+})
 onMounted(readUrl)
 // Gone with the page around it (signed out, say): closed, so it doesn't come back by itself.
 onBeforeUnmount(() => {
