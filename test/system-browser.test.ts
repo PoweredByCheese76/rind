@@ -144,6 +144,8 @@ describe('using it', () => {
     await rows.first().waitFor()
     expect((await rows.allInnerTexts()).map(t => t.split('\n')[0])).toEqual(['App Settings', 'Cheese Settings', 'Profile', 'Help', 'Buy me a coffee', 'Sign out'])
     expect(await page.getByRole('link', { name: 'Buy me a coffee (opens in a new tab)' }).getAttribute('target')).toBe('_blank')
+    // Every row has its icon.
+    expect(await page.locator('.cheese-popover-panel .ch-row > svg.ch-ico').count()).toBe(await rows.count())
     expect(await page.getByRole('link', { name: 'Cheese Settings' }).getAttribute('href')).toBe('https://poweredbycheese.com/account')
     expect(await page.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('https://auth.poweredbycheese.com/ui/profile')
     expect(await page.getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('/help')
