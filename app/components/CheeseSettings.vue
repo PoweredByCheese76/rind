@@ -123,8 +123,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div v-if="current !== null" class="cheese-settings" @mousedown.self="close()">
+  <!-- v-if outside the Teleport: the server renders the same empty comment the browser starts from (a server-rendered Teleport to body doesn't hydrate). -->
+  <Teleport v-if="current !== null" to="body">
+    <div class="cheese-settings" @mousedown.self="close()">
       <div ref="panel" class="ch-panel" role="dialog" aria-modal="true" tabindex="-1" :aria-labelledby="`${id}-title`" @keydown="onKey">
         <header class="ch-head">
           <h2 :id="`${id}-title`">{{ title }}</h2>
