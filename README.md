@@ -26,6 +26,17 @@ Around the pages:
   **useCheeseAdmin** still tells a page whether this browser belongs to a Powered by Cheese
   admin (the admin app's `/api/whoami`, asked once every 10 minutes per app; the admin app
   must answer the app's origin with CORS and credentials); the menu's Admin row uses it.
+- **CheeseSettings** (`useCheeseSettings`, `openCheeseSettings`): every app's App Settings,
+  the way Chartbench has them (G, 2026-12-10): a panel over the page the person is on, the
+  app's sections down the left (a strip along the top on a phone), one shown at a time, every
+  control taking effect as it changes (no Save button); ✕, Escape or a click outside closes it
+  and leaves the page as it was. The URL carries `?settings=<section>`, so a link such as
+  `/?settings=alerts#quiet-hours` opens it at that section, scrolled to that part; an app's old
+  `/settings` page becomes a redirect to one. It's a positioned layer (z-index 90), not a
+  `<dialog>`, so the app's own dialogs (z-index 100 and up) open above it. Wire it with
+  `<CheeseTopBar settings @settings="openCheeseSettings()">` and one
+  `<CheeseSettings :sections="[{ id, label, dot? }]" title="<App> settings">` in the layout,
+  a slot per section id (or the default slot, given `section`).
 - **useCheeseTheme**: the light/dark/auto choice, kept in one cookie on poweredbycheese.com so
   it follows the person from app to app. Rind keeps the choice; the app applies it (`@theme`).
 - **CheeseMenu**: the older pull-down from the Powered by Cheese mark (home, all apps, policies,
@@ -54,7 +65,7 @@ never change an app's own look, whether it uses Nuxt UI, Tailwind or plain CSS.
 In the app's `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.13.0'] })
+export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.14.0'] })
 ```
 
 Pin an exact release: a build cache can't see a moved tag. The repository is public, so no token
