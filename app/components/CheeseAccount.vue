@@ -1,15 +1,17 @@
 <script setup lang="ts">
 // The right edge of the top bar: the person. Signed in, their initial opens
-// one short menu that is the same in every app, five rows and nothing else
-// (G, 2026-12-09: "App Settings", "Cheese Settings", Profile, Help and
+// one short menu that is the same in every app (G, 2026-12-09: "App Settings", "Cheese Settings", Profile, Help and
 // Sign-out; everything else is on a page):
 //   App Settings     this app's own settings page (`settings-to`, or `settings`)
 //   Cheese Settings  the Cheese Center, poweredbycheese.com/account: appearance,
-//                    feedback, admin, support and each app's section
+//                    feedback and each app's section
 //   Profile          their Cheese ID profile (name and email)
 //   Help             this app's help (`help-to`, or `help` and the `help`
 //                    event for a panel), else its section of the Cheese
 //                    Center's Help and legal page
+//   Buy me a coffee  `cheese.support`, a new tab ('' hides it)
+//   Admin            the Powered by Cheese admin, for admins only (G,
+//                    2026-12-09: coffee and admin belong in this menu too)
 //   Sign out         of every app and of Cheese ID (of this app alone with
 //                    `local-account`)
 // Signed out, "Continue with Cheese ID" takes the place of who they are, and
@@ -48,7 +50,7 @@ const props = defineProps<{
   noSignIn?: boolean
   /** For an app whose accounts are its own, not Cheese ID: plain "Sign in", and no Cheese ID profile. */
   localAccount?: boolean
-  /** Kept for older callers; the admin link is on the Cheese Center now. */
+  /** True when the app already knows this person is a Powered by Cheese admin. */
   admin?: boolean
 }>()
 const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'help': [], 'sign-out': [how: CheeseSignOut], 'theme': [theme: CheeseTheme] }>()
@@ -61,6 +63,9 @@ const centerHref = `${cheese.home}${ACCOUNT_PATH}`
 const profileHref = `${cheese.cheeseId}/ui/profile`
 const helpHref = computed(() => props.helpTo || `${cheese.home}${HELP_PATH}${cheese.app ? `#${cheese.app}` : ''}`)
 // A route goes through the app's router; an address is a plain link.
+// Admins: when the app says so (`admin`, from its Cheese ID groups claim) or the admin app does (useCheeseAdmin).
+const adminHere = useCheeseAdmin()
+const showAdmin = computed(() => !!cheese.admin && (props.admin || adminHere.value))
 const helpInApp = computed(() => !!props.helpTo && props.helpTo.startsWith('/'))
 // Sign out here is sign out everywhere; signing out in another app ends this one's session too.
 const signOutEverywhere = useCheeseSignOut()
@@ -105,6 +110,8 @@ watch(() => !!props.user, remember)
       <button v-if="help && !helpTo" type="button" class="ch-row" @click="emit('help')">Help</button>
       <NuxtLink v-else-if="helpInApp" class="ch-row" :to="helpTo">Help</NuxtLink>
       <a v-else class="ch-row" :href="helpHref">Help</a>
+      <a v-if="cheese.support" class="ch-row" :href="cheese.support" target="_blank" rel="noopener noreferrer">Buy me a coffee<span class="ch-sr"> (opens in a new tab)</span></a>
+      <a v-if="showAdmin" class="ch-row" :href="cheese.admin">Admin</a>
     </div>
     <div v-if="user" class="ch-group">
       <button type="button" class="ch-row" @click="signOut">Sign out</button>
@@ -127,6 +134,7 @@ small { color: var(--cheese-quiet); font-size: 12px; font-weight: 500; overflow:
   box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; margin: 0; padding: 0 8px;
   font: inherit; color: var(--cheese-ink); background: none; border: 0; border-radius: 8px; text-align: left; text-decoration: none; cursor: pointer;
 }
+.ch-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 a.ch-row:hover, button.ch-row:hover { background: var(--cheese-hover); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 @media (pointer: coarse) {

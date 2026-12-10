@@ -137,12 +137,13 @@ describe('using it', () => {
     expect((await page.locator('.ch-avatar.ch-big').boundingBox())!.width).toBe(40)
   })
 
-  it('keeps the account menu to five rows: App Settings, Cheese Settings, Profile, Help, Sign out', async () => {
+  it('keeps the account menu to its rows: App Settings, Cheese Settings, Profile, Help, Buy me a coffee, Sign out', async () => {
     const { page } = await open()
     await page.locator('.cheese-account-menu > button').click()
     const rows = page.locator('.cheese-popover-panel .ch-row')
     await rows.first().waitFor()
-    expect(await rows.allInnerTexts()).toEqual(['App Settings', 'Cheese Settings', 'Profile', 'Help', 'Sign out'])
+    expect((await rows.allInnerTexts()).map(t => t.split('\n')[0])).toEqual(['App Settings', 'Cheese Settings', 'Profile', 'Help', 'Buy me a coffee', 'Sign out'])
+    expect(await page.getByRole('link', { name: 'Buy me a coffee (opens in a new tab)' }).getAttribute('target')).toBe('_blank')
     expect(await page.getByRole('link', { name: 'Cheese Settings' }).getAttribute('href')).toBe('https://poweredbycheese.com/account')
     expect(await page.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('https://auth.poweredbycheese.com/ui/profile')
     expect(await page.getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('/help')
