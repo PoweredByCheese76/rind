@@ -13,19 +13,19 @@ Around the pages:
   poweredbycheese.com/help#<app>) and the shared Terms, Privacy, Content policy and Contact as
   one quiet line at the foot. Then the app's cheese and name. Middle: the app's own sections.
   Right edge: the app's own tools and the person (**CheeseAccount**): who they are, then five
-  rows and nothing else (G, 2026-12-09): **App Settings** (this app's settings page,
+  rows (G, 2026-12-09): **App Settings** (this app's settings page,
   `settings-to` or `@settings`), **Cheese Settings** (the Cheese Center,
-  poweredbycheese.com/account: appearance, feedback, Buy me a coffee, the admin link for
-  admins and each app's section), **Profile** (the Cheese ID profile, `cheese.cheeseId` +
-  `/ui/profile`), **Help** (`help-to`, else poweredbycheese.com/help#<app>) and **Sign out**
+  poweredbycheese.com/account: appearance, feedback and each app's section), **Profile** (the Cheese ID profile, `cheese.cheeseId` +
+  `/ui/profile`), **Help** (`help-to`, else poweredbycheese.com/help#<app>), **Buy me a coffee**
+  (`cheese.support`, a new tab; '' hides it), **Admin** for Powered by Cheese admins
+  (`cheese.admin`: when the app passes `admin` or useCheeseAdmin says so) and **Sign out**
   (of every app). Signed out, "Continue with Cheese ID" replaces who they are and App
   Settings, Profile and Sign out are left out. Since v1.11.0 the menu takes no rows from the
   app: the bar's old `#help` and `#menu` slots are gone, and what they held belongs on the
   app's own pages. **CheeseHelp** is kept only so an older pin keeps building.
   **useCheeseAdmin** still tells a page whether this browser belongs to a Powered by Cheese
   admin (the admin app's `/api/whoami`, asked once every 10 minutes per app; the admin app
-  must answer the app's origin with CORS and credentials); the Cheese Center uses it for the
-  admin link.
+  must answer the app's origin with CORS and credentials); the menu's Admin row uses it.
 - **useCheeseTheme**: the light/dark/auto choice, kept in one cookie on poweredbycheese.com so
   it follows the person from app to app. Rind keeps the choice; the app applies it (`@theme`).
 - **CheeseMenu**: the older pull-down from the Powered by Cheese mark (home, all apps, policies,
@@ -54,7 +54,7 @@ never change an app's own look, whether it uses Nuxt UI, Tailwind or plain CSS.
 In the app's `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.11.0'] })
+export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.12.0'] })
 ```
 
 Pin an exact release: a build cache can't see a moved tag. The repository is public, so no token
