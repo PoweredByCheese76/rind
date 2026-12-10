@@ -115,7 +115,11 @@ watch(current, async (now, was) => {
 watch(() => route.query.settings, readUrl)
 watch(() => route.path, () => { if (state.value.section !== null && typeof route.query.settings !== 'string') close() })
 onMounted(readUrl)
-onBeforeUnmount(() => document.documentElement.classList.remove('cheese-settings-open'))
+// Gone with the page around it (signed out, say): closed, so it doesn't come back by itself.
+onBeforeUnmount(() => {
+  document.documentElement.classList.remove('cheese-settings-open')
+  close()
+})
 </script>
 
 <template>
@@ -138,8 +142,13 @@ onBeforeUnmount(() => document.documentElement.classList.remove('cheese-settings
             </button>
           </nav>
           <section ref="main" class="ch-main" :aria-label="label" :data-section="current">
-            <slot v-if="$slots[current]" :name="current" :section="current" />
-            <slot v-else :section="current" />
+            <!-- A section may load what it shows (an async setup): it appears when ready. -->
+            <Suspense :key="current">
+              <div class="ch-section">
+                <slot v-if="$slots[current]" :name="current" :section="current" />
+                <slot v-else :section="current" />
+              </div>
+            </Suspense>
           </section>
         </div>
       </div>
