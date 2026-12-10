@@ -111,9 +111,13 @@ watch(current, async (now, was) => {
   }
   if (now !== null) showAnchor()
 })
-// A link to ?settings=… from a page of the app, and leaving for another page.
-watch(() => route.query.settings, readUrl)
-watch(() => route.path, () => { if (state.value.section !== null && typeof route.query.settings !== 'string') close() })
+// Every move of the app's router: one to an address with ?settings=… opens
+// the panel there; any other (another page, or this one without it) closes it.
+// The panel's own changes to the address go around the router, so they don't come here.
+watch(() => route.fullPath, () => {
+  if (typeof route.query.settings === 'string') readUrl()
+  else if (state.value.section !== null) close()
+})
 onMounted(readUrl)
 // Gone with the page around it (signed out, say): closed, so it doesn't come back by itself.
 onBeforeUnmount(() => {
@@ -123,8 +127,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div v-if="current !== null" class="cheese-settings" @mousedown.self="close()">
+  <!-- v-if outside the Teleport: the server renders the same empty comment the browser starts from (a server-rendered Teleport to body doesn't hydrate). -->
+  <Teleport v-if="current !== null" to="body">
+    <div class="cheese-settings" @mousedown.self="close()">
       <div ref="panel" class="ch-panel" role="dialog" aria-modal="true" tabindex="-1" :aria-labelledby="`${id}-title`" @keydown="onKey">
         <header class="ch-head">
           <h2 :id="`${id}-title`">{{ title }}</h2>
