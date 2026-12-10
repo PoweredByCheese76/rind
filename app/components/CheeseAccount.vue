@@ -7,13 +7,15 @@
 //   Cheese Settings  the Cheese Center, poweredbycheese.com/account: appearance,
 //                    feedback, admin, support and each app's section
 //   Profile          their Cheese ID profile (name and email)
-//   Help             this app's help (`help-to`), else its section of the
-//                    Cheese Center's Help and legal page
+//   Help             this app's help (`help-to`, or `help` and the `help`
+//                    event for a panel), else its section of the Cheese
+//                    Center's Help and legal page
 //   Sign out         of every app and of Cheese ID (of this app alone with
 //                    `local-account`)
 // Signed out, "Continue with Cheese ID" takes the place of who they are, and
 // the rows that need an account (App Settings, Profile, Sign out) are left
-// out. An app with no settings page has no App Settings row.
+// out (App Settings stays with `guest-settings`). An app with no settings
+// page has no App Settings row.
 //
 // The app supplies what only it knows: `user`, where its sign-in, settings
 // and help live (a route or address, or leave sign-in and settings out and
@@ -38,6 +40,10 @@ const props = defineProps<{
   settings?: boolean
   /** This app's own help: a route ('/help') or an address. Left out, Help opens the app's section of the Cheese Center's help. */
   helpTo?: string
+  /** True when the app opens its help itself, on `help` (a panel), instead of at a route. */
+  help?: boolean
+  /** True when the app's settings work signed out too (kept on the device), so App Settings shows for a guest. */
+  guestSettings?: boolean
   /** For an app with no sign-in at all. */
   noSignIn?: boolean
   /** For an app whose accounts are its own, not Cheese ID: plain "Sign in", and no Cheese ID profile. */
@@ -45,12 +51,12 @@ const props = defineProps<{
   /** Kept for older callers; the admin link is on the Cheese Center now. */
   admin?: boolean
 }>()
-const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'sign-out': [how: CheeseSignOut], 'theme': [theme: CheeseTheme] }>()
+const emit = defineEmits<{ 'sign-in': [], 'settings': [], 'help': [], 'sign-out': [how: CheeseSignOut], 'theme': [theme: CheeseTheme] }>()
 const { cheese } = useAppConfig()
 useCheeseTheme(t => emit('theme', t))
 const initial = computed(() => props.user?.name.trim().charAt(0).toUpperCase() || '?')
 const NuxtLink = resolveComponent('NuxtLink')
-const hasSettings = computed(() => !!props.user && !!(props.settingsTo || props.settings))
+const hasSettings = computed(() => (!!props.user || props.guestSettings) && !!(props.settingsTo || props.settings))
 const centerHref = `${cheese.home}${ACCOUNT_PATH}`
 const profileHref = `${cheese.cheeseId}/ui/profile`
 const helpHref = computed(() => props.helpTo || `${cheese.home}${HELP_PATH}${cheese.app ? `#${cheese.app}` : ''}`)
@@ -96,7 +102,8 @@ watch(() => !!props.user, remember)
       </component>
       <a class="ch-row" :href="centerHref">Cheese Settings</a>
       <a v-if="user && !localAccount" class="ch-row" :href="profileHref">Profile</a>
-      <NuxtLink v-if="helpInApp" class="ch-row" :to="helpTo">Help</NuxtLink>
+      <button v-if="help && !helpTo" type="button" class="ch-row" @click="emit('help')">Help</button>
+      <NuxtLink v-else-if="helpInApp" class="ch-row" :to="helpTo">Help</NuxtLink>
       <a v-else class="ch-row" :href="helpHref">Help</a>
     </div>
     <div v-if="user" class="ch-group">
