@@ -211,6 +211,10 @@ describe('using it', () => {
     const at = Math.floor(Date.now() / 1000) - 60
     const { page } = await open({}, { 'cheese-signed-in': String(at), 'cheese-apps': 'gather' })
     await page.locator('.cheese-app-grid > button').click()
+    // Home first, then the apps, and no help or policies (G, 2026-12-10).
+    const panel = page.locator('.cheese-popover-panel')
+    expect(await panel.locator('a').first().getAttribute('href')).toBe('https://poweredbycheese.com')
+    expect(await panel.getByRole('link', { name: /Help|Terms|Privacy|Contact|About/ }).count()).toBe(0)
     const yours = page.getByRole('region', { name: 'Your apps' })
     // Homefile is the app in use, so its bar has just put it first.
     expect((await yours.getByRole('link').allInnerTexts()).slice(0, 2)).toEqual(['Homefile', 'Gather'])
