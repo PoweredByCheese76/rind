@@ -6,6 +6,8 @@
 // every page, it raced the page's own reads of it.
 // The browser connects to an app's server early: to the first three when the
 // panel opens, and to any other when it is pointed at.
+import { restricted } from '../utils/family'
+
 const props = defineProps<{ dark: boolean }>()
 const { cheese } = useAppConfig()
 const { groups, admin } = useCheesePanel()
