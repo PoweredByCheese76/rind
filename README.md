@@ -113,13 +113,13 @@ add `https://poweredbycheese.com` to the app's `connect-src`. The home page answ
 `Access-Control-Allow-Origin`, so the browser lets any app read it; if the fetch fails, the
 switcher shows the list in `app/utils/family.ts`.
 
-The panel offers the apps the person can open: their own first, the last used at the top, then
-the ones open to everyone. An admins' app shows only to admins, and an invitation-only one only
-to admins and people who have been signed in to it. `cheese-apps` (a year, poweredbycheese.com)
-is how it knows: the names of the apps they were signed in to, set by each app's bar. Who can
-open an app is `access` in `apps.json` (`open`, `cheese-id`, `invite` or `admin`), or in
-`app/utils/family.ts` until the home page says. These lists only show or hide: each app checks
-for itself.
+The panel lists every app, to everyone: for someone signed in, the ones they have used first
+(the last used at the top), then the rest; signed out, the ones open to everyone, then those a
+Cheese ID opens. An admins' app is tagged "admins" and an invitation-only one "invite only",
+except for admins. `cheese-apps` (a year, poweredbycheese.com) orders it: the names of the apps
+they were signed in to, set by each app's bar. Who can open an app is `access` in `apps.json`
+(`open`, `cheese-id`, `invite` or `admin`), or in `app/utils/family.ts` until the home page
+says. The list only shows and tags: each app checks for itself.
 
 ## The design system
 

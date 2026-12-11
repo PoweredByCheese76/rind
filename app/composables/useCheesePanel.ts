@@ -2,8 +2,8 @@ import { groupApps } from '../utils/family'
 import { recentApps } from '../utils/recent'
 
 /**
- * The apps to offer this person, in groups (groupApps): theirs first, the
- * last used at the top, then the ones open to everyone. For the apps panel
+ * Every app, in groups (groupApps): theirs first, the last used at the top,
+ * then the rest. For the apps panel
  * and the home page. The browser's cookies are read once the page has
  * mounted, so a static page renders the visitor's view first.
  */

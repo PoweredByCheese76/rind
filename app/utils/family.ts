@@ -42,25 +42,33 @@ export function mergeApps(listed: ListedApp[] | null, home: string): FamilyApp[]
   })
 }
 
-export interface AppGroup { id: 'yours' | 'cheese-id' | 'open', label: string, apps: FamilyApp[] }
+export interface AppGroup { id: 'yours' | 'more' | 'cheese-id' | 'open', label: string, apps: FamilyApp[] }
 
 /**
- * The apps to offer someone, in the order to offer them. Signed in: theirs
- * (the last used first), then the ones open to everyone. Signed out: the open
- * ones, then those a Cheese ID opens. Left out: an admins' app unless they are
- * one, and an invitation-only app unless they have been in it (or are an
- * admin). The app they are in is always there.
+ * Every app, in the order to offer them; none is left out (G, 2026-12-10:
+ * "show all apps, not just the ones I'm signed into"). Signed in: the ones
+ * they have used (the last used first), then all the rest. Signed out: the
+ * open ones, then those a Cheese ID opens. Each app still decides who may
+ * open it; an admins' or invitation-only app carries a quiet tag for anyone
+ * who isn't an admin (`restricted`).
  */
 export function groupApps(apps: FamilyApp[], who: { signedIn: boolean, admin: boolean, recent: string[], current: string }): AppGroup[] {
-  const opens = (a: FamilyApp) => a.app === who.current
-    || (a.access === 'admin' ? who.admin : a.access === 'invite' ? who.admin || who.recent.includes(a.app) : true)
-  const rank = (a: FamilyApp) => who.recent.includes(a.app) ? who.recent.indexOf(a.app) : who.recent.length
-  const open: AppGroup = { id: 'open', label: 'Open to everyone', apps: apps.filter(a => a.access === 'open') }
-  const gated = apps.filter(a => a.access !== 'open' && opens(a))
-  return (who.signedIn
-    ? [{ id: 'yours', label: 'Your apps', apps: gated.sort((a, b) => rank(a) - rank(b)) } as AppGroup, open]
-    : [open, { id: 'cheese-id', label: 'With a Cheese ID', apps: gated } as AppGroup]
-  ).filter(g => g.apps.length)
+  const groups: AppGroup[] = who.signedIn
+    ? [
+        { id: 'yours', label: 'Your apps', apps: who.recent.flatMap(r => apps.filter(a => a.app === r)) },
+        { id: 'more', label: 'More apps', apps: apps.filter(a => !who.recent.includes(a.app)) },
+      ]
+    : [
+        { id: 'open', label: 'Open to everyone', apps: apps.filter(a => a.access === 'open') },
+        { id: 'cheese-id', label: 'With a Cheese ID', apps: apps.filter(a => a.access !== 'open') },
+      ]
+  return groups.filter(g => g.apps.length)
+}
+
+/** The quiet tag on an app someone may be refused: none for an admin, who can open them all. */
+export function restricted(a: FamilyApp, admin: boolean): string | undefined {
+  if (admin) return undefined
+  return a.access === 'admin' ? 'admins' : a.access === 'invite' ? 'invite only' : undefined
 }
 
 // The shared pages on the home site, linked as one quiet line at the foot of

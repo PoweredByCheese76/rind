@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // The family's apps as tiles, this one marked: the top of the Powered by
-// Cheese panel. The person's own come first, the last used at the top, then
-// the ones open to everyone; an app they can't open isn't there (useCheesePanel).
+// Cheese panel. Every app is there: the person's own first, the last used at
+// the top, then the rest (useCheesePanel); one they may be refused is tagged.
 // Its own component so apps.json is read only once the panel opens: read on
 // every page, it raced the page's own reads of it.
 // The browser connects to an app's server early: to the first three when the
 // panel opens, and to any other when it is pointed at.
 const props = defineProps<{ dark: boolean }>()
 const { cheese } = useAppConfig()
-const { groups } = useCheesePanel()
+const { groups, admin } = useCheesePanel()
 
 const near = ref<string[]>([])
 function approach(url: string) {
@@ -31,6 +31,7 @@ onMounted(() => {
             <CheeseBadge :motif="a.motif" :color="props.dark ? a.accent.dark : a.accent.light" :size="28" />
             <span>{{ a.name }}</span>
             <small v-if="a.status && a.status !== 'live'">{{ a.status }}</small>
+            <small v-else-if="restricted(a, admin)">{{ restricted(a, admin) }}</small>
           </a>
         </li>
       </ul>
