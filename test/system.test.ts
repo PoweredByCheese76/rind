@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { FAMILY, groupApps } from '../app/utils/family'
+import { FAMILY, groupApps, restricted } from '../app/utils/family'
 import { isTyping } from '../app/utils/keys'
 import { recentApps, recentCookie } from '../app/utils/recent'
 import { systemClasses } from '../app/utils/system'
@@ -56,22 +56,29 @@ describe('the display face', () => {
 
 describe('groupApps', () => {
   const names = (who: Partial<Parameters<typeof groupApps>[1]>) => Object.fromEntries(groupApps(FAMILY, { signedIn: false, admin: false, recent: [], current: '', ...who }).map(g => [g.id, g.apps.map(a => a.app)]))
-  it('shows a visitor the open apps first and none they would be refused', () => {
+  const all = FAMILY.map(a => a.app).sort()
+  it('shows a visitor every app, the open ones first', () => {
     const g = names({})
     expect(Object.keys(g)).toEqual(['open', 'cheese-id'])
     expect(g.open).toEqual(['cyclingvigilante', 'woodworking'])
-    expect(g['cheese-id']).not.toContain('chartbench')
-    expect(g['cheese-id']).not.toContain('cheddar')
+    expect([...g.open!, ...g['cheese-id']!].sort()).toEqual(all)
   })
-  it('shows someone signed in their own first, the last used at the top', () => {
+  it('shows someone signed in every app, their own first, the last used at the top', () => {
     const g = names({ signedIn: true, recent: ['gather', 'cheddar'] })
-    expect(Object.keys(g)).toEqual(['yours', 'open'])
-    expect(g.yours!.slice(0, 2)).toEqual(['gather', 'cheddar'])
-    expect(g.yours).not.toContain('chartbench')
+    expect(Object.keys(g)).toEqual(['yours', 'more'])
+    expect(g.yours).toEqual(['gather', 'cheddar'])
+    expect([...g.yours!, ...g.more!].sort()).toEqual(all)
   })
-  it('shows admins everything, and always the app they are in', () => {
-    expect(names({ signedIn: true, admin: true }).yours).toEqual(expect.arrayContaining(['chartbench', 'cheddar']))
-    expect(names({ current: 'cheddar' })['cheese-id']).toContain('cheddar')
+  it('shows every app even before any sign-in is remembered', () => {
+    expect(names({ signedIn: true }).more!.sort()).toEqual(all)
+  })
+  it('tags an app someone may be refused, never for an admin', () => {
+    const chartbench = FAMILY.find(a => a.app === 'chartbench')!
+    const cheddar = FAMILY.find(a => a.app === 'cheddar')!
+    expect(restricted(chartbench, false)).toBe('admins')
+    expect(restricted(cheddar, false)).toBe('invite only')
+    expect(restricted(chartbench, true)).toBeUndefined()
+    expect(restricted(FAMILY.find(a => a.app === 'gather')!, false)).toBeUndefined()
   })
 })
 

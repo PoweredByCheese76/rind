@@ -18,7 +18,7 @@ Nuxt 4 layer (components, composables, utils, app.config defaults, `--cheese-*` 
 - The dark tokens are written four times in cheese.css (two for the bar, two for the page: a chosen theme and the system's). Change them together; test/system.test.ts checks the page's pair and every accent's contrast.
 - `test/system-browser.test.ts` builds `.playground` and drives it in Chromium: stop `pnpm dev` first.
 - CheeseGate's `href` is a plain link, never a NuxtLink: the apps' Cheese ID start routes are server routes.
-- `cheese-apps` (the apps someone has been signed in to, last used first) is set by the bar and only orders or hides tiles; list it with the family's cookies on the privacy page.
+- `cheese-apps` (the apps someone has been signed in to, last used first) is set by the bar and only orders tiles (every app is always listed, G 2026-12-10); list it with the family's cookies on the privacy page.
 - Shared types (`CheeseMotif`, `CheeseConfig`, the `cheese` app config) live in `app/types/cheese.d.ts`, referenced from nuxt.config.ts's `prepare:types` hook: an app extending from GitHub gets Rind under node_modules, which its tsconfig excludes, so nothing in `app/` that isn't imported reaches its TypeScript project. `make consumer` checks this.
 - Paths in the layer's nuxt.config.ts must be absolute (`fileURLToPath(new URL(..., import.meta.url))`): relative ones resolve against the app. Don't import `@nuxt/kit` there: apps pulling the layer with giget don't install its dependencies.
 - The switcher fetches the home page's `/apps.json` from another origin: poweredbycheese.com must answer it with `Access-Control-Allow-Origin`, or every app logs a CORS error and the switcher falls back to `FAMILY`.
