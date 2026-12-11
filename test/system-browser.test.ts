@@ -207,7 +207,7 @@ describe('using it', () => {
     await page.getByRole('heading', { name: 'Overview' }).waitFor()
   })
 
-  it('offers the person\'s own apps first and leaves out what they can\'t open', async () => {
+  it('offers the person\'s own apps first, then every other app', async () => {
     const at = Math.floor(Date.now() / 1000) - 60
     const { page } = await open({}, { 'cheese-signed-in': String(at), 'cheese-apps': 'gather' })
     await page.locator('.cheese-app-grid > button').click()
@@ -217,9 +217,12 @@ describe('using it', () => {
     expect(await panel.getByRole('link', { name: /Help|Terms|Privacy|Contact|About/ }).count()).toBe(0)
     const yours = page.getByRole('region', { name: 'Your apps' })
     // Homefile is the app in use, so its bar has just put it first.
-    expect((await yours.getByRole('link').allInnerTexts()).slice(0, 2)).toEqual(['Homefile', 'Gather'])
-    expect(await page.getByRole('link', { name: 'Chartbench' }).count()).toBe(0)
-    await yours.getByRole('link', { name: 'Space Tasking' }).hover()
+    expect(await yours.getByRole('link').allInnerTexts()).toEqual(['Homefile', 'Gather'])
+    // Every app is listed (G, 2026-12-10); one they may be refused is tagged.
+    const more = page.getByRole('region', { name: 'More apps' })
+    expect(await more.getByRole('link').count()).toBe(6)
+    expect(await more.getByRole('link', { name: /Chartbench/ }).innerText()).toContain('admins')
+    await more.getByRole('link', { name: 'Space Tasking' }).hover()
     await page.locator('link[rel="preconnect"][href="https://satellite.poweredbycheese.com"]').waitFor({ state: 'attached' })
   })
 })
