@@ -111,7 +111,10 @@ function apply(theme: 'light' | 'dark' | 'system') {
         <div style="height: 900px" />
       </CheeseSheet>
     </main>
-    <CheeseGate v-else @sign-in="signIn" />
+    <CheeseGate
+      v-else :points="['Everything in your home, with its manual and warranty', 'Jobs planned for you, with a reminder when one is due', 'Shared with the people you live with']"
+      :image="{ src: '/cheese/homefile/icon-512.png', alt: 'Homefile', width: 512, height: 512 }" @sign-in="signIn"
+    />
     <!-- App Settings: the panel every app's settings open in. -->
     <CheeseSettings :sections="[{ id: 'general', label: 'General' }, { id: 'alerts', label: 'Alerts', dot: 'warn' }]" title="Homefile settings">
       <template #general>
