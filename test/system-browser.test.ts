@@ -318,4 +318,37 @@ describe('using it', () => {
     await page.keyboard.press('Escape')
     await sheet.waitFor({ state: 'hidden' })
   })
+
+  it('removes at once and puts it back on Undo', async () => {
+    const { page } = await open()
+    const row = page.getByRole('button', { name: 'Clean gutters' })
+    await row.click()
+    await row.waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await row.waitFor()
+    expect(await page.getByText('Gutters removed').count()).toBe(0)
+  })
+
+  it('says an app is down, and that the browser is offline when that is why, and tries again', async () => {
+    const { page } = await open()
+    await page.getByRole('tab', { name: 'Down' }).click()
+    await page.getByRole('heading', { name: 'Homefile is offline right now' }).waitFor()
+    await page.getByText('Your list is safe.').waitFor()
+    await page.getByRole('button', { name: 'Try again' }).last().click()
+    await page.getByText('Tried 1').waitFor()
+    await page.context().setOffline(true)
+    await page.getByRole('heading', { name: 'You\'re offline' }).waitFor()
+    // Back online, it asks by itself.
+    await page.context().setOffline(false)
+    await page.getByText('Tried 2').waitFor()
+  })
+
+  it('has one page for an address with nothing at it, with the family\'s bar', async () => {
+    const res = await fetch(`${base}/nothing-here`, { headers: { accept: 'text/html' } })
+    expect(res.status).toBe(404)
+    const html = await res.text()
+    expect(html).toContain('Page not found')
+    expect(html).toContain('cheese-topbar')
+    expect(html).not.toMatch(/Nuxt<\/title>/)
+  })
 })

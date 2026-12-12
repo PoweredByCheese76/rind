@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // The design system as an app with `cheese.system` uses it, signed in and signed out, then the older menu.
+// The playground has no pages, so it says for itself that this address has nothing at it.
+if (useRoute().path === '/nothing-here') throw createError({ statusCode: 404, fatal: true })
 const me = ref<{ name: string, email: string } | null>({ name: 'Brie Larson-Smith', email: 'brie@example.com' })
 const picked = ref('')
 const compact = ref(false)
@@ -18,7 +20,13 @@ async function save() {
 }
 const name = ref('HVAC filter')
 const room = ref('attic')
-const { show } = useCheeseToast()
+const { show, undo } = useCheeseToast()
+const removed = ref(false)
+const tries = ref(0)
+function remove() {
+  removed.value = true
+  undo('Gutters removed', () => { removed.value = false })
+}
 useCheeseKeys([{ keys: 'n', does: 'Add an item' }])
 // As an app's sign-in callback does: without its cookies, the session guard ends a sign-in that follows a sign-out.
 function signIn() {
@@ -48,7 +56,7 @@ function apply(theme: 'light' | 'dark' | 'system') {
         <CheeseButton @click="details = !details">Details</CheeseButton>
         <CheeseButton kind="primary" @click="dialog = true">Add an item</CheeseButton>
       </CheesePageHeader>
-      <CheeseTabs v-model="tab" label="Samples" :tabs="[{ id: 'parts', label: 'Parts' }, { id: 'denied', label: 'No access' }]">
+      <CheeseTabs v-model="tab" label="Samples" :tabs="[{ id: 'parts', label: 'Parts' }, { id: 'denied', label: 'No access' }, { id: 'down', label: 'Down' }, { id: 'first', label: 'First visit' }, { id: 'loading', label: 'Loading' }]">
         <div v-if="tab === 'parts'" class="cards">
           <CheeseCard title="Upcoming" flush>
             <template #actions><a href="#">See all</a></template>
@@ -57,7 +65,7 @@ function apply(theme: 'light' | 'dark' | 'system') {
               <tbody>
                 <tr><td>Replace HVAC filter</td><td><span class="cheese-chip warn">Due soon</span></td><td class="num">$24.00</td></tr>
                 <tr><td>Test smoke alarms</td><td><span class="cheese-chip good">Done</span></td><td class="num">$0.00</td></tr>
-                <tr><td>Clean gutters</td><td><span class="cheese-chip bad">Overdue</span></td><td class="num">$180.00</td></tr>
+                <tr v-if="!removed"><td><button type="button" @click="remove">Clean gutters</button></td><td><span class="cheese-chip bad">Overdue</span></td><td class="num">$180.00</td></tr>
               </tbody>
             </CheeseTable>
           </CheeseCard>
@@ -75,6 +83,15 @@ function apply(theme: 'light' | 'dark' | 'system') {
             </form>
           </CheeseCard>
         </div>
+        <template v-else-if="tab === 'down'">
+          <CheeseDown banner :retry="() => {}" />
+          <CheeseDown :retry="() => { tries++ }" safe="Your list is safe." />
+          <p>Tried {{ tries }}</p>
+        </template>
+        <CheeseEmpty v-else-if="tab === 'first'" first title="Know what your home needs, and when" text="Start with one thing you own. Homefile works out its jobs and reminds you.">
+          <CheeseButton kind="primary">Add your first item</CheeseButton>
+        </CheeseEmpty>
+        <div v-else-if="tab === 'loading'"><CheeseInfo>Grey shapes, the size of what is coming.</CheeseInfo><CheeseSkeleton /><CheeseSkeleton kind="cards" :count="3" /></div>
         <CheeseNoAccess v-else :email="me.email" note="It is by invitation." request="#" @sign-out="me = null" />
       </CheeseTabs>
       <CheeseDialog v-model:open="dialog" title="Add an item">

@@ -53,7 +53,7 @@ Around the pages:
 
 In the pages, for an app that opts in (below, "The design system"): **CheeseButton**,
 **CheeseField**, **CheeseSelect**, **CheeseCard**, **CheesePageHeader**, **CheeseEmpty**,
-**CheeseTable**, **CheeseTabs**, **CheeseDialog**, **CheeseSheet**, **CheeseToast** (`useCheeseToast`),
+**CheeseTable**, **CheeseTabs**, **CheeseDialog**, **CheeseSheet**, **CheeseToast** (`useCheeseToast`, with `undo`), **CheeseDown**, **CheeseErrorPage**, **CheeseSkeleton**, **CheeseInfo**,
 **CheeseGate** (the one sign-in screen) and **CheeseNoAccess**.
 
 Without `cheese.system`, Rind's styles use only `--cheese-*` variables and scoped CSS, so they
@@ -166,6 +166,13 @@ screen and is dragged by its top; on a wider screen it is a dialog in the middle
 Listening for `save` puts Cancel and Save in the header; `keep` stops a click outside or a drag
 from losing what was typed. Beside a map or a chart the page stays live behind it, and it rests at
 `peek`, `half` or `full`.
+
+The states a page can be in, each one component: `<CheeseDown :retry="load" safe="Your list is safe." />`
+when the app's server can't be reached (`banner` for a strip over a page that still shows something);
+`<CheeseSkeleton />` while it loads (`kind` rows, cards or chart); `<CheeseEmpty first …>` for a first
+visit, with one thing to do next. `useCheeseToast().undo('Removed', putItBack)` instead of asking
+"Are you sure?". `<CheeseInfo>` folds a long explanation behind an ⓘ. An app without an `error.vue`
+gets Rind's; one with its own puts `<CheeseErrorPage :error="error" />` inside it.
 
 Keys are the same everywhere: "/" goes to the first visible element marked
 `data-cheese-search` (a box is focused, a button pressed) and "?" lists the shortcuts, with any
