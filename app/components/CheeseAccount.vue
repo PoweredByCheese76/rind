@@ -8,7 +8,8 @@
 //   Profile          their Cheese ID profile (name and email)
 //   Help             this app's help (`help-to`, or `help` and the `help`
 //                    event for a panel), else its section of the Cheese
-//                    Center's Help and legal page
+//                    Center's Help and legal page, with a dot when
+//                    What's new there has something they haven't seen
 //   Buy me a coffee  `cheese.support`, a new tab ('' hides it)
 //   Admin            the Powered by Cheese admin, for admins only (G,
 //                    2026-12-09: coffee and admin belong in this menu too)
@@ -30,7 +31,7 @@
 // (README, "Signing out everywhere"); when they signed out in another app,
 // this one emits `sign-out` with `{ everywhere: false }` on its own.
 import type { CheeseTheme } from '../utils/theme'
-import { ACCOUNT_PATH, HELP_PATH } from '../utils/family'
+import { ACCOUNT_PATH, HELP_PATH, markNewsSeen } from '../utils/family'
 import { recentCookie } from '../utils/recent'
 import type { CheeseSignOut } from '../../shared/utils/sso'
 
@@ -71,6 +72,7 @@ useCheeseTheme(t => emit('theme', t))
 const initial = computed(() => props.user?.name.trim().charAt(0).toUpperCase() || '?')
 const NuxtLink = resolveComponent('NuxtLink')
 const hasSettings = computed(() => (!!props.user || props.guestSettings) && !!(props.settingsTo || props.settings))
+const news = ref<string>()
 const centerHref = `${cheese.home}${ACCOUNT_PATH}`
 const profileHref = `${cheese.cheeseId}/ui/profile`
 const helpHref = computed(() => props.helpTo || `${cheese.home}${HELP_PATH}${cheese.app ? `#${cheese.app}` : ''}`)
@@ -121,7 +123,7 @@ watch(() => !!props.user, remember)
       <a v-if="user && !localAccount" class="ch-row" :href="profileHref"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.profile" :key="d" :d="d" /></svg>Profile</a>
       <button v-if="help && !helpTo" type="button" class="ch-row" @click="emit('help')"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.help" :key="d" :d="d" /></svg>Help</button>
       <NuxtLink v-else-if="helpInApp" class="ch-row" :to="helpTo"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.help" :key="d" :d="d" /></svg>Help</NuxtLink>
-      <a v-else class="ch-row" :href="helpHref"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.help" :key="d" :d="d" /></svg>Help</a>
+      <a v-else class="ch-row" :href="helpHref" @click="news && markNewsSeen(news)"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.help" :key="d" :d="d" /></svg>Help<CheeseNewsDot @news="news = $event" /></a>
       <a v-if="cheese.support" class="ch-row" :href="cheese.support" target="_blank" rel="noopener noreferrer"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.coffee" :key="d" :d="d" /></svg>Buy me a coffee<span class="ch-sr"> (opens in a new tab)</span></a>
       <a v-if="showAdmin" class="ch-row" :href="cheese.admin"><svg class="ch-ico" viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in ICONS.admin" :key="d" :d="d" /></svg>Admin</a>
     </div>

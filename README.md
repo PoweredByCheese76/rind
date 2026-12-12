@@ -64,7 +64,7 @@ never change an app's own look, whether it uses Nuxt UI, Tailwind or plain CSS.
 In the app's `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.14.0'] })
+export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.17.0'] })
 ```
 
 Pin an exact release: a build cache can't see a moved tag. The repository is public, so no token
@@ -120,12 +120,14 @@ add `https://poweredbycheese.com` to the app's `connect-src`. The home page answ
 switcher shows the list in `app/utils/family.ts`.
 
 The panel lists every app, to everyone: for someone signed in, the ones they have used first
-(the last used at the top), then the rest; signed out, the ones open to everyone, then those a
-Cheese ID opens. An admins' app is tagged "admins" and an invitation-only one "invite only",
-except for admins. `cheese-apps` (a year, poweredbycheese.com) orders it: the names of the apps
+(the last used at the top), then the rest; signed out, the ones open to everyone, those a
+Cheese ID opens, then those by invitation. An admins' app is tagged "admins only" and an
+invitation-only one "by invitation", except for admins. `cheese-apps` (a year, poweredbycheese.com) orders it: the names of the apps
 they were signed in to, set by each app's bar. Who can open an app is `access` in `apps.json`
 (`open`, `cheese-id`, `invite` or `admin`), or in `app/utils/family.ts` until the home page
-says. The list only shows and tags: each app checks for itself.
+says. The list only shows and tags: each app checks for itself. `news` in `apps.json` is the day
+of an app's latest entry in the home page's What's new: for 30 days, or until they open it, Help
+in the account menu has a dot.
 
 ## The design system
 
