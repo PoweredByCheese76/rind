@@ -250,6 +250,9 @@ describe('using it', () => {
     await page.locator('.cheese-account-menu > button').click()
     await page.getByRole('button', { name: 'Sign out' }).click()
     await page.getByRole('heading', { name: 'Sign in to Homefile' }).waitFor()
+    // It says where the sign-in happens and what the app does.
+    await page.getByText('You\'ll sign in at auth.poweredbycheese.com and come straight back here.').waitFor()
+    expect(await page.getByRole('complementary', { name: 'What Homefile does' }).getByRole('listitem').count()).toBe(3)
     await page.getByRole('button', { name: 'Continue with Cheese ID' }).click()
     await page.getByRole('heading', { name: 'Overview' }).waitFor()
   })

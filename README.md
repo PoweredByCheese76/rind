@@ -151,7 +151,10 @@ A signed-out page of an app that needs a Cheese ID is one component. `href` is t
 start route; an app that starts the sign-in in the page listens for `@sign-in` instead:
 
 ```vue
-<CheeseGate href="/api/auth/cheese-id/start" note="By invitation." :error="problem" />
+<CheeseGate
+  href="/api/auth/cheese-id/start" note="By invitation." :error="problem"
+  :points="['Jobs planned for you, with a reminder when one is due']" :image="{ src: '/shot.webp', alt: 'The dashboard', width: 960, height: 600 }"
+/>
 ```
 
 **CheeseSheet** is for an edit form or for details. On a phone it comes up from the foot of the
