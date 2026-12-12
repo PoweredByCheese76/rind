@@ -64,7 +64,7 @@ never change an app's own look, whether it uses Nuxt UI, Tailwind or plain CSS.
 In the app's `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.17.1'] })
+export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.17.2'] })
 ```
 
 Pin an exact release: a build cache can't see a moved tag. The repository is public, so no token
