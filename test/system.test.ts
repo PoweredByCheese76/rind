@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FAMILY, groupApps, restricted } from '../app/utils/family'
+import { findPlaces } from '../app/utils/go'
 import { isTyping } from '../app/utils/keys'
 import { recentApps, recentCookie } from '../app/utils/recent'
 import { systemClasses } from '../app/utils/system'
@@ -100,5 +101,18 @@ describe('isTyping', () => {
     expect(isTyping(press({ metaKey: true }))).toBe(true)
     expect(isTyping(press({ defaultPrevented: true }))).toBe(true)
     expect(isTyping(press({ target: { closest: () => ({}) } }))).toBe(true)
+  })
+})
+
+describe('findPlaces', () => {
+  const places = [{ label: 'Credit cards' }, { label: 'Habit Tracker', words: 'health' }, { label: 'Cards' }, { label: 'Café trips' }]
+  const found = (typed: string) => findPlaces(places, typed).map(p => p.label)
+  it('finds by the start of any word, the name\'s own start first', () => {
+    expect(found('car')).toEqual(['Cards', 'Credit cards'])
+    expect(found('tr hab')).toEqual(['Habit Tracker'])
+    expect(found('heal')).toEqual(['Habit Tracker'])
+    expect(found('cafe')).toEqual(['Café trips'])
+    expect(found('ards')).toEqual([])
+    expect(found(' ')).toHaveLength(4)
   })
 })
