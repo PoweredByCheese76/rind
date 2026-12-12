@@ -1,13 +1,20 @@
 <script setup lang="ts">
 // Where useCheeseToast's messages show: one per app, in its layout. The region
 // is always there, so a screen reader hears each message as it arrives.
+import type { CheeseToastMessage } from '../composables/useCheeseToast'
+
 const { toasts, dismiss } = useCheeseToast()
+function act(t: CheeseToastMessage) {
+  dismiss(t.id)
+  t.action?.run()
+}
 </script>
 
 <template>
   <div class="cheese-toasts" role="status" aria-live="polite">
     <div v-for="t in toasts" :key="t.id" class="ch-toast" :class="`is-${t.tone}`">
       <span>{{ t.text }}</span>
+      <button v-if="t.action" type="button" class="ch-act" @click="act(t)">{{ t.action.label }}</button>
       <button type="button" aria-label="Dismiss" @click="dismiss(t.id)">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
@@ -22,6 +29,7 @@ const { toasts, dismiss } = useCheeseToast()
 .ch-toast.is-bad { border-left-color: var(--cheese-bad); }
 span { flex: 1; min-width: 0; padding-block: 6px; overflow-wrap: anywhere; }
 button { display: grid; place-items: center; flex: none; width: var(--cheese-control); height: var(--cheese-control); margin: 0; padding: 0; color: var(--cheese-quiet); background: none; border: 0; border-radius: var(--cheese-radius); cursor: pointer; }
+.ch-act { width: auto; padding: 0 12px; color: var(--cheese-accent); font: 600 var(--cheese-text-small)/1 var(--cheese-font-body); }
 button:hover { color: var(--cheese-ink); background: var(--cheese-hover); }
 button:focus-visible { outline: 2px solid var(--cheese-accent); outline-offset: -2px; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
