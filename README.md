@@ -53,7 +53,7 @@ Around the pages:
 
 In the pages, for an app that opts in (below, "The design system"): **CheeseButton**,
 **CheeseField**, **CheeseSelect**, **CheeseCard**, **CheesePageHeader**, **CheeseEmpty**,
-**CheeseTable**, **CheeseTabs**, **CheeseDialog**, **CheeseToast** (`useCheeseToast`),
+**CheeseTable**, **CheeseTabs**, **CheeseDialog**, **CheeseSheet**, **CheeseToast** (`useCheeseToast`),
 **CheeseGate** (the one sign-in screen) and **CheeseNoAccess**.
 
 Without `cheese.system`, Rind's styles use only `--cheese-*` variables and scoped CSS, so they
@@ -153,6 +153,19 @@ start route; an app that starts the sign-in in the page listens for `@sign-in` i
 ```vue
 <CheeseGate href="/api/auth/cheese-id/start" note="By invitation." :error="problem" />
 ```
+
+**CheeseSheet** is for an edit form or for details. On a phone it comes up from the foot of the
+screen and is dragged by its top; on a wider screen it is a dialog in the middle, or with
+`:modal="false"` a card down the right side (`--cheese-sheet-top` is where it starts):
+
+```vue
+<CheeseSheet v-model:open="editing" title="Edit item" keep :saving="saving" @save="save">…</CheeseSheet>
+<CheeseSheet v-model:open="shown" v-model:detent="detent" title="ISS (ZARYA)" lede="Crewed station · 428 km" :modal="false">…</CheeseSheet>
+```
+
+Listening for `save` puts Cancel and Save in the header; `keep` stops a click outside or a drag
+from losing what was typed. Beside a map or a chart the page stays live behind it, and it rests at
+`peek`, `half` or `full`.
 
 Keys are the same everywhere: "/" goes to the first visible element marked
 `data-cheese-search` (a box is focused, a button pressed) and "?" lists the shortcuts, with any

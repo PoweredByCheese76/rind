@@ -260,4 +260,62 @@ describe('using it', () => {
     await more.getByRole('link', { name: 'Space Tasking' }).hover()
     await page.locator('link[rel="preconnect"][href="https://satellite.poweredbycheese.com"]').waitFor({ state: 'attached' })
   })
+
+  it('edits in a sheet with Cancel and Save in its header, and keeps what was typed', async () => {
+    for (const options of [{}, { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true }]) {
+      const { page, problems } = await open(options)
+      await page.getByRole('button', { name: 'Edit', exact: true }).click()
+      const sheet = page.getByRole('dialog', { name: 'Edit item' })
+      await sheet.getByLabel('Item name').fill('Furnace filter')
+      // `keep`: a click on the backdrop loses nothing.
+      await page.mouse.click(5, 5)
+      expect(await sheet.isVisible()).toBe(true)
+      await sheet.getByRole('button', { name: 'Save' }).click()
+      await sheet.getByRole('button', { name: 'Saving…' }).waitFor()
+      await sheet.waitFor({ state: 'hidden' })
+      await page.getByText('Saved', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Edit', exact: true }).click()
+      await sheet.getByRole('button', { name: 'Cancel' }).click()
+      await sheet.waitFor({ state: 'hidden' })
+      expect(problems).toEqual([])
+    }
+  })
+
+  it('rests at peek, half or full on a phone, with the page behind it live, and goes when dragged off', async () => {
+    const { page } = await open({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })
+    await page.getByRole('button', { name: 'Details' }).click()
+    const sheet = page.getByRole('dialog', { name: 'ISS (ZARYA)' })
+    const height = async () => Math.round((await sheet.boundingBox())!.height)
+    const drag = async (by: number) => {
+      const { x, y } = (await sheet.getByRole('heading').boundingBox())!
+      await page.mouse.move(x + 20, y + 5)
+      await page.mouse.down()
+      await page.mouse.move(x + 20, y + 5 + by / 2)
+      await page.mouse.move(x + 20, y + 5 + by)
+      await page.mouse.up()
+    }
+    await expect.poll(height).toBe(400)
+    await drag(-300)
+    await expect.poll(height).toBe(776)
+    await drag(560)
+    await expect.poll(height).toBe(148)
+    // The page is not blocked: a button above the sheet still works.
+    await page.getByRole('button', { name: 'Compact' }).click()
+    await page.locator('html.cheese-compact').waitFor()
+    // By keyboard, the grip goes one stop up.
+    await sheet.getByRole('button', { name: 'Make larger' }).press('Enter')
+    await expect.poll(height).toBe(400)
+    await drag(390)
+    await sheet.waitFor({ state: 'hidden' })
+  })
+
+  it('is a card at the side on a wide screen, closed by Escape', async () => {
+    const { page } = await open()
+    await page.getByRole('button', { name: 'Details' }).click()
+    const sheet = page.getByRole('dialog', { name: 'ISS (ZARYA)' })
+    const box = (await sheet.boundingBox())!
+    expect([box.width, 1280 - box.x - box.width]).toEqual([380, 16])
+    await page.keyboard.press('Escape')
+    await sheet.waitFor({ state: 'hidden' })
+  })
 })
