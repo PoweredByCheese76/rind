@@ -161,3 +161,10 @@
 .cheese-chip.good { color: var(--cheese-good); }
 .cheese-chip.warn { color: var(--cheese-warn); }
 .cheese-chip.bad { color: var(--cheese-bad); }
+
+/* CheeseGate's picture shows the app in Light: softened for someone in Dark.
+   An app that is always dark has a dark picture, so it is left alone. */
+:root.cheese-app-auto.dark .cheese-gate img, :root.cheese-app-auto[data-theme="dark"] .cheese-gate img { filter: brightness(.8); }
+@media (prefers-color-scheme: dark) {
+  :root.cheese-app-auto:not(.light, [data-theme="light"]) .cheese-gate img { filter: brightness(.8); }
+}

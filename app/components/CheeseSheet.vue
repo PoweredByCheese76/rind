@@ -6,7 +6,7 @@
 // - An edit form: `<CheeseSheet v-model:open title="Edit item" keep @save="save">`.
 //   Listening for `save` puts Cancel and Save in its header; `saving` waits,
 //   `save-disabled` holds it. `keep` (something has been typed) stops a click
-//   outside or a drag from losing it.
+//   outside, a drag or Escape from losing it: Cancel is the way out.
 // - Details beside something still in use, such as a map: `:modal="false"`.
 //   It starts at `detent` and rests at 'peek' (its header and a line or two),
 //   'half' or 'full'; the page behind stays live.
@@ -55,8 +55,15 @@ function onClick(e: MouseEvent) {
   if (props.modal && e.target === el.value && !props.keep) open.value = false
 }
 function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented) return
+  // Not `cancel` alone: browsers let a second Escape through that.
+  if (props.keep) e.preventDefault()
   // The browser closes a modal one on Escape; this is the other kind's.
-  if (e.key === 'Escape' && !props.modal && !e.defaultPrevented) open.value = false
+  else if (!props.modal) open.value = false
+}
+/** An Android back gesture asks to close it with no key pressed. */
+function onCancel(e: Event) {
+  if (props.keep && e.target === el.value) e.preventDefault()
 }
 
 // Dragging, on a phone: the sheet follows the finger and settles at the nearest stop, or goes if it is let go below the lowest.
@@ -101,7 +108,7 @@ const style = computed(() => {
 <template>
   <dialog
     ref="el" class="cheese-sheet" :class="[modal ? 'is-modal' : 'is-beside', at && `at-${at}`, { 'is-dragging': drag }]" :style="style"
-    :aria-labelledby="id" @close="onClose" @click="onClick" @keydown="onKey"
+    :aria-labelledby="id" @close="onClose" @cancel="onCancel" @click="onClick" @keydown="onKey"
   >
     <div v-if="open" class="ch-sheet-box">
       <header @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="drag = null">

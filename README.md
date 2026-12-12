@@ -168,7 +168,7 @@ screen and is dragged by its top; on a wider screen it is a dialog in the middle
 <CheeseSheet v-model:open="shown" v-model:detent="detent" title="ISS (ZARYA)" lede="Crewed station · 428 km" :modal="false">…</CheeseSheet>
 ```
 
-Listening for `save` puts Cancel and Save in the header; `keep` stops a click outside or a drag
+Listening for `save` puts Cancel and Save in the header; `keep` stops a click outside, a drag or Escape
 from losing what was typed. Beside a map or a chart the page stays live behind it, and it rests at
 `peek`, `half` or `full`.
 
