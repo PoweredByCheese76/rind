@@ -60,9 +60,10 @@ describe('groupApps', () => {
   const all = FAMILY.map(a => a.app).sort()
   it('shows a visitor every app, the open ones first', () => {
     const g = names({})
-    expect(Object.keys(g)).toEqual(['open', 'cheese-id'])
-    expect(g.open).toEqual(['cyclingvigilante', 'woodworking'])
-    expect([...g.open!, ...g['cheese-id']!].sort()).toEqual(all)
+    expect(Object.keys(g)).toEqual(['open', 'cheese-id', 'invite'])
+    expect(g.open).toEqual(['sat_track', 'cyclingvigilante', 'woodworking'])
+    expect(g.invite).toEqual(['cheddar', 'chartbench', 'habit-tracker'])
+    expect([...g.open!, ...g['cheese-id']!, ...g.invite!].sort()).toEqual(all)
   })
   it('shows someone signed in every app, their own first, the last used at the top', () => {
     const g = names({ signedIn: true, recent: ['gather', 'cheddar'] })
@@ -76,8 +77,8 @@ describe('groupApps', () => {
   it('tags an app someone may be refused, never for an admin', () => {
     const chartbench = FAMILY.find(a => a.app === 'chartbench')!
     const cheddar = FAMILY.find(a => a.app === 'cheddar')!
-    expect(restricted(chartbench, false)).toBe('admins')
-    expect(restricted(cheddar, false)).toBe('invite only')
+    expect(restricted(chartbench, false)).toBe('admins only')
+    expect(restricted(cheddar, false)).toBe('by invitation')
     expect(restricted(chartbench, true)).toBeUndefined()
     expect(restricted(FAMILY.find(a => a.app === 'gather')!, false)).toBeUndefined()
   })

@@ -195,7 +195,7 @@ describe('using it', () => {
     expect(await page.locator('.cheese-popover-panel .ch-row > svg.ch-ico').count()).toBe(await rows.count())
     expect(await page.getByRole('link', { name: 'Cheese Settings' }).getAttribute('href')).toBe('https://poweredbycheese.com/account')
     expect(await page.getByRole('link', { name: 'Profile' }).getAttribute('href')).toBe('https://auth.poweredbycheese.com/ui/profile')
-    expect(await page.getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('/help')
+    expect(await page.getByRole('link', { name: 'Help' }).getAttribute('href')).toBe('https://poweredbycheese.com/help#homefile')
   })
 
   it('opens App Settings over the page, as Chartbench does: sections on the left, Escape or outside closes', async () => {
@@ -271,9 +271,24 @@ describe('using it', () => {
     // Every app is listed (G, 2026-12-10); one they may be refused is tagged.
     const more = page.getByRole('region', { name: 'More apps' })
     expect(await more.getByRole('link').count()).toBe(6)
-    expect(await more.getByRole('link', { name: /Chartbench/ }).innerText()).toContain('admins')
+    expect(await more.getByRole('link', { name: /Chartbench/ }).innerText()).toContain('admins only')
     await more.getByRole('link', { name: 'Space Tasking' }).hover()
     await page.locator('link[rel="preconnect"][href="https://satellite.poweredbycheese.com"]').waitFor({ state: 'attached' })
+  })
+
+  it('marks Help with a dot when the app has something new, until Help is opened', async () => {
+    const { page } = await open()
+    const today = new Date().toISOString().slice(0, 10)
+    await page.route(url => url.pathname === '/apps.json', route => route.fulfill({
+      json: [{ name: 'Homefile', app: 'homefile', hobby: 'coding', status: 'live', path: '/coding/homefile', news: today }],
+      headers: { 'access-control-allow-origin': base },
+    }))
+    await page.locator('.cheese-account-menu > button').click()
+    const help = page.getByRole('link', { name: /Help.*something new/ })
+    await help.waitFor()
+    await help.evaluate(a => a.addEventListener('click', e => e.preventDefault()))
+    await help.click()
+    expect(await page.evaluate(() => localStorage.getItem('cheese-news-seen'))).toBe(today)
   })
 
   it('edits in a sheet with Cancel and Save in its header, and keeps what was typed', async () => {

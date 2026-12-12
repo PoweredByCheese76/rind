@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ABOUT_PATH, FAMILY, LEGAL_LINKS, mergeApps } from '../app/utils/family'
+import { ABOUT_PATH, FAMILY, isNews, LEGAL_LINKS, mergeApps } from '../app/utils/family'
 import { MOTIFS } from '../app/utils/motifs'
 
 describe('mergeApps', () => {
@@ -53,5 +53,16 @@ describe('Cheese Center paths', () => {
     const { feedbackPath } = await import('../app/utils/family')
     expect(feedbackPath('sat_track')).toBe('/contact?topic=feedback&app=sat_track')
     expect(feedbackPath()).toBe('/contact?topic=feedback')
+  })
+})
+
+describe('isNews', () => {
+  const now = Date.parse('2026-12-11')
+  it('shows a new entry for 30 days, until Help is opened on it', () => {
+    expect(isNews('2026-12-10', null, now)).toBe(true)
+    expect(isNews('2026-12-10', '2026-12-01', now)).toBe(true)
+    expect(isNews('2026-12-10', '2026-12-10', now)).toBe(false)
+    expect(isNews('2026-11-01', null, now)).toBe(false)
+    expect(isNews(undefined, null, now)).toBe(false)
   })
 })
