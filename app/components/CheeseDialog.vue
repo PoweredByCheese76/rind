@@ -14,6 +14,10 @@ function sync() {
 }
 onMounted(sync)
 watch(open, sync, { flush: 'post' })
+// The browser says `close` a moment later: by then it may have been opened again.
+function onClose() {
+  if (!el.value?.open) open.value = false
+}
 function onClick(e: MouseEvent) {
   // The dialog's own box is all padding-free content, so a click on the element itself is on the backdrop.
   if (e.target === el.value && !props.keep) open.value = false
@@ -21,7 +25,7 @@ function onClick(e: MouseEvent) {
 </script>
 
 <template>
-  <dialog ref="el" class="cheese-dialog" :aria-labelledby="id" @close="open = false" @click="onClick">
+  <dialog ref="el" class="cheese-dialog" :aria-labelledby="id" @close="onClose" @click="onClick">
     <div v-if="open" class="ch-dialog-box">
       <header>
         <h2 :id="id">{{ title }}</h2>

@@ -46,6 +46,10 @@ function sync() {
 }
 onMounted(sync)
 watch(open, sync, { flush: 'post' })
+// The browser says `close` a moment later: by then it may have been opened again.
+function onClose() {
+  if (!el.value?.open) open.value = false
+}
 function onClick(e: MouseEvent) {
   // A click on the element itself, not what's in it, is on the backdrop.
   if (props.modal && e.target === el.value && !props.keep) open.value = false
@@ -96,7 +100,7 @@ const style = computed(() => {
 <template>
   <dialog
     ref="el" class="cheese-sheet" :class="[modal ? 'is-modal' : 'is-beside', at && `at-${at}`, { 'is-dragging': drag }]" :style="style"
-    :aria-labelledby="id" @close="open = false" @click="onClick" @keydown="onKey"
+    :aria-labelledby="id" @close="onClose" @click="onClick" @keydown="onKey"
   >
     <div v-if="open" class="ch-sheet-box">
       <header @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="drag = null">
