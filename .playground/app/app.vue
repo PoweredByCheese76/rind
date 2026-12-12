@@ -6,6 +6,16 @@ const compact = ref(false)
 useHead({ htmlAttrs: { class: computed(() => compact.value ? 'cheese-compact' : '') } })
 const tab = ref('parts')
 const dialog = ref(false)
+const edit = ref(false)
+const details = ref(false)
+const saving = ref(false)
+async function save() {
+  saving.value = true
+  await new Promise(r => setTimeout(r, 400))
+  saving.value = false
+  edit.value = false
+  show('Saved', 'good')
+}
 const name = ref('HVAC filter')
 const room = ref('attic')
 const { show } = useCheeseToast()
@@ -34,6 +44,8 @@ function apply(theme: 'light' | 'dark' | 'system') {
     <main v-if="me" class="page">
       <CheesePageHeader title="Overview" :lede="`Theme picked: ${picked || 'none yet'}`">
         <CheeseButton @click="compact = !compact">Compact</CheeseButton>
+        <CheeseButton @click="edit = true">Edit</CheeseButton>
+        <CheeseButton @click="details = !details">Details</CheeseButton>
         <CheeseButton kind="primary" @click="dialog = true">Add an item</CheeseButton>
       </CheesePageHeader>
       <CheeseTabs v-model="tab" label="Samples" :tabs="[{ id: 'parts', label: 'Parts' }, { id: 'denied', label: 'No access' }]">
@@ -69,6 +81,16 @@ function apply(theme: 'light' | 'dark' | 'system') {
         <CheeseField v-model="name" label="Name" />
         <template #actions><CheeseButton @click="dialog = false">Cancel</CheeseButton><CheeseButton kind="primary" @click="dialog = false">Add</CheeseButton></template>
       </CheeseDialog>
+      <CheeseSheet v-model:open="edit" title="Edit item" :saving="saving" keep @save="save">
+        <form class="form" @submit.prevent="save">
+          <CheeseField v-model="name" label="Item name" />
+          <CheeseSelect v-model="room" label="Its room" :options="[{ value: 'attic', label: 'Attic' }, { value: 'hall', label: 'Hall' }]" />
+        </form>
+      </CheeseSheet>
+      <CheeseSheet v-model:open="details" title="ISS (ZARYA)" lede="Crewed station · 428 km" :modal="false">
+        <p>It passes over you at 9:14 PM.</p>
+        <div style="height: 900px" />
+      </CheeseSheet>
     </main>
     <CheeseGate v-else @sign-in="signIn" />
     <!-- App Settings: the panel every app's settings open in. -->
