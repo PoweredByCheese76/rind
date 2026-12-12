@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // The one bar every app in the family shares, so moving between apps feels
 // like moving between rooms of one house.
-// Left edge: the Powered by Cheese mark (CheeseAppGrid: Home, then every
-// app), then this app's cheese and
-// name. Middle: the app's own sections (default slot). (An app whose middle
+// Left edge: this app's cheese with a chevron (CheeseAppGrid: Home, then
+// every app), then its name, which leads to the app's own first page; an app
+// that fills #brand puts no second badge there. Middle: the app's own sections (default slot). (An app whose middle
 // is not a list of sections, such as a chart's symbol and price, fills
 // #center instead, unstyled.) Right edge: the app's own tools (#tools: search,
 // a bell) and the person (CheeseAccount: App Settings, Cheese Settings,
@@ -16,8 +16,12 @@
 //   </CheeseTopBar>
 // Links in the default slot are styled as sections; aria-current="page" (or
 // NuxtLink's active class) marks the one the person is in. Below 720px the
-// sections are hidden (apps keep their own phone tab bar) unless `phone-nav`,
-// which gives them a second row under the bar.
+// sections are hidden (an app may keep its own phone tab bar) unless
+// `phone-nav`, which gives them a second row under the bar, or
+// `phone-nav="bottom"`, which makes them the tab bar at the foot of the
+// screen, as iPhone apps have: two to five sections, each a short word with
+// an svg icon before it (`<NuxtLink to="/"><svg … />Today</NuxtLink>`; on a
+// wider screen the icon is hidden). The page and the toasts leave room for it.
 import type { CheeseTheme } from '../utils/theme'
 import type { CheeseSignOut } from '../../shared/utils/sso'
 
@@ -36,8 +40,8 @@ defineProps<{
   localAccount?: boolean
   /** Where the name leads; '/' by default. */
   to?: string
-  /** Keep the sections on a phone, in a row of their own under the bar. */
-  phoneNav?: boolean
+  /** Keep the sections on a phone: in a row under the bar, or ('bottom') as a tab bar at the foot of the screen. */
+  phoneNav?: boolean | 'bottom'
   /** True when the app already knows this person is a Powered by Cheese admin (CheeseAccount). */
   admin?: boolean
 }>()
@@ -45,16 +49,16 @@ defineEmits<{ 'sign-in': [], 'settings': [], 'help': [], 'sign-out': [how: Chees
 defineSlots<{ default?: () => unknown, center?: () => unknown, tools?: () => unknown, brand?: () => unknown }>()
 const { cheese } = useAppConfig()
 const dark = useCheeseDark()
+useCheeseBrowserBar(dark)
 // Both accents go to CSS, which picks one (cheese.css): right in the server's render, before any script.
 const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent-dark': cheese.accent.dark }
 </script>
 
 <template>
-  <header class="cheese-topbar" :class="{ 'cheese-auto': cheese.scheme === 'both', 'cheese-dark': dark, 'phone-nav': phoneNav }" :style="accents">
+  <header class="cheese-topbar" :class="{ 'cheese-auto': cheese.scheme === 'both', 'cheese-dark': dark, 'phone-nav': phoneNav && phoneNav !== 'bottom', 'bottom-nav': phoneNav === 'bottom' && $slots.default }" :style="accents">
     <CheeseAppGrid />
     <slot name="brand">
       <NuxtLink class="ch-brand" :to="to ?? '/'">
-        <CheeseBadge :motif="cheese.motif" color="var(--cheese-accent)" :size="26" />
         <span>{{ cheese.name }}</span>
       </NuxtLink>
     </slot>
@@ -89,11 +93,21 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
 .ch-brand:focus-visible, .ch-sections :slotted(:focus-visible) { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 @media (max-width: 719px) {
   .cheese-topbar { gap: 4px; padding: 0 6px; }
-  .cheese-topbar:not(.phone-nav) .ch-sections :slotted(*) { display: none; }
+  .cheese-topbar:not(.phone-nav, .bottom-nav) .ch-sections :slotted(*) { display: none; }
   /* With phone-nav the sections get a row of their own under the bar, scrolling sideways if they must. */
   .cheese-topbar.phone-nav { flex-wrap: wrap; }
   .cheese-topbar.phone-nav .ch-brand { flex: 1; min-width: 0; }
   .cheese-topbar.phone-nav .ch-sections { order: 9; flex: none; width: 100%; border-top: 1px solid var(--cheese-rule); }
+  /* The tab bar. Fixed, so nothing around the bar may have a transform, filter or backdrop-filter. */
+  .cheese-topbar.bottom-nav .ch-brand { flex: 1; min-width: 0; }
+  .cheese-topbar.bottom-nav .ch-sections {
+    position: fixed; z-index: 80; inset: auto 0 0; gap: 0; overflow: visible; background: var(--cheese-paper); border-top: 1px solid var(--cheese-rule);
+    padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(4px, env(safe-area-inset-left, 0px));
+  }
+  .cheese-topbar.bottom-nav .ch-sections :slotted(a), .cheese-topbar.bottom-nav .ch-sections :slotted(button) {
+    position: relative; flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 2px; font-size: 11px; line-height: 1.2; border-radius: 0; background: none; box-shadow: none;
+  }
+  .cheese-topbar.bottom-nav .ch-sections :slotted([aria-current="page"]), .cheese-topbar.bottom-nav .ch-sections :slotted(.on), .cheese-topbar.bottom-nav .ch-sections :slotted(.router-link-exact-active) { color: var(--cheese-accent); }
   .ch-brand { margin-right: 4px; font-size: 17px; overflow: hidden; }
   /* Room for a g or y: overflow would cut it off. */
   .ch-brand span { overflow: hidden; line-height: 1.4; text-overflow: ellipsis; }

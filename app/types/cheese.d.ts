@@ -3,7 +3,7 @@
 
 declare global {
   /** An app's signature cheese: the motif its badge draws (app/utils/motifs.ts). */
-  type CheeseMotif = 'board' | 'gouda' | 'cheddar' | 'stilton' | 'emmental' | 'parmigiano' | 'morbier' | 'chevre'
+  type CheeseMotif = 'board' | 'gouda' | 'cheddar' | 'stilton' | 'emmental' | 'parmigiano' | 'morbier' | 'chevre' | 'brie'
 
   /** `cheese` in app.config.ts (defaults in Rind's app/app.config.ts). */
   interface CheeseConfig {

@@ -24,11 +24,11 @@ function apply(theme: 'light' | 'dark' | 'system') {
 
 <template>
   <div>
-    <CheeseTopBar :user="me" sign-in-to="/login" settings help-to="/help" @sign-out="me = null" @settings="openCheeseSettings()" @theme="apply">
+    <CheeseTopBar :user="me" sign-in-to="/login" settings help-to="/help" phone-nav="bottom" @sign-out="me = null" @settings="openCheeseSettings()" @theme="apply">
       <template v-if="me">
-        <a href="#" aria-current="page">Overview</a>
-        <a href="#">Accounts</a>
-        <a href="#">Spending</a>
+        <a href="#" aria-current="page"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5" /></svg>Overview</a>
+        <a href="#"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 6h18v12H3ZM3 10h18" /></svg>Accounts</a>
+        <a href="#"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" /></svg>Spending</a>
       </template>
     </CheeseTopBar>
     <main v-if="me" class="page">
@@ -93,5 +93,6 @@ function apply(theme: 'light' | 'dark' | 'system') {
 .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .form { display: grid; gap: 16px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .older { display: flex; align-items: center; gap: 8px; padding: 8px 16px; overflow: hidden; }
 </style>

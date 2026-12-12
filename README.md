@@ -6,11 +6,11 @@ built from. An app keeps its accent, its cheese and the layout it needs.
 
 Around the pages:
 
-- **CheeseTopBar**: the one bar every app shares. Left edge: the Powered by Cheese mark
-  (**CheeseAppGrid**), which opens where you can go: Home (poweredbycheese.com) always at the
+- **CheeseTopBar**: the one bar every app shares. Left edge: one mark, the app's own
+  badge with a chevron (**CheeseAppGrid**; the family wedge on the home site), which opens where you can go: Home (poweredbycheese.com) always at the
   top, then every app in the family with its status, read from the home page's `/apps.json`
   (falling back to `app/utils/family.ts`). Nothing else (G, 2026-12-10): Help is in the account
-  menu, and the policies are on the Help page. Then the app's cheese and name. Middle: the app's own sections.
+  menu, and the policies are on the Help page. Then the app's name, which leads to its own first page (an app that fills `#brand` puts no second badge there). Middle: the app's own sections.
   Right edge: the app's own tools and the person (**CheeseAccount**): who they are, then five
   rows (G, 2026-12-09): **App Settings** (this app's settings page,
   `settings-to` or `@settings`), **Cheese Settings** (the Cheese Center,
@@ -97,7 +97,13 @@ Then make the bar the app's header:
 
 `user` is `{ name, email? }` or null. Links in the default slot are the app's sections
 (`aria-current="page"` or class `on` marks the current one); below 720px they are hidden
-unless `phone-nav`, since apps keep their own phone tab bar. `#center` replaces the sections with free-form content (a chart's
+unless `phone-nav` (a second row under the bar) or `phone-nav="bottom"`: a tab bar at the foot of
+the screen, for two to five sections, each `<NuxtLink to="/"><svg …/>Today</NuxtLink>` (the icon
+shows only there). The page and the toasts leave room for it; anything else of the app's on the
+bottom edge adds `var(--cheese-foot)`. Nothing around the bar may have a `transform`, `filter` or
+`backdrop-filter`, or the tab bar is placed against that instead of the screen. The bar also gives
+the phone's browser its colour (`theme-color`) and keeps it in step with the Light or Dark choice:
+an app with `cheese.system` drops its own `theme-color` tags. `#center` replaces the sections with free-form content (a chart's
 symbol and price). `#tools` sits before the
 avatar. `help-to` is the app's own help page (a route or an address); an app whose help is a
 panel passes `help` and listens for `@help`. `guest-settings` keeps App Settings for someone

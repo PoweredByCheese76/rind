@@ -16,7 +16,7 @@ const { toasts, dismiss } = useCheeseToast()
 </template>
 
 <style scoped>
-.cheese-toasts { position: fixed; z-index: 2147482000; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.cheese-toasts { position: fixed; z-index: 2147482000; right: 16px; bottom: calc(16px + max(var(--cheese-foot), env(safe-area-inset-bottom, 0px))); display: flex; flex-direction: column; gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
 .ch-toast { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; color: var(--cheese-ink); background: var(--cheese-paper); border: 1px solid var(--cheese-rule); border-left: 4px solid var(--cheese-accent); border-radius: var(--cheese-radius); box-shadow: 0 8px 24px rgb(0 0 0 / .18); font: var(--cheese-text-small)/1.4 var(--cheese-font-body); pointer-events: auto; }
 .ch-toast.is-good { border-left-color: var(--cheese-good); }
 .ch-toast.is-bad { border-left-color: var(--cheese-bad); }
