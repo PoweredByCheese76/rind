@@ -174,6 +174,11 @@ visit, with one thing to do next. `useCheeseToast().undo('Removed', putItBack)` 
 "Are you sure?". `<CheeseInfo>` folds a long explanation behind an ⓘ. An app without an `error.vue`
 gets Rind's; one with its own puts `<CheeseErrorPage :error="error" />` inside it.
 
+The tab's title is "Accounts · Cheddar" everywhere (`useHead({ title: 'Accounts' })`; the app's own
+`titleTemplate` goes). `install: true` gives the app Rind's Home Screen icon, manifest and favicon,
+drawn from its badge and accent by `node scripts/make-icons.mjs` into `public/cheese/<app>/`: the
+app drops its own, its CSP needs `manifest-src 'self'`, and a proxy in front must serve `/cheese/`.
+
 Keys are the same everywhere: "/" goes to the first visible element marked
 `data-cheese-search` (a box is focused, a button pressed) and "?" lists the shortcuts, with any
 the app adds through `useCheeseKeys([{ keys: 'n', does: 'Add an item' }])`.

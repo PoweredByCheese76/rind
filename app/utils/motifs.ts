@@ -8,8 +8,8 @@ const cut = (d: string, width = 1.3): Shape => ({ tag: 'path', attrs: { 'd': d, 
 const dot = (cx: number, cy: number, r: number): Shape => ({ tag: 'circle', attrs: { cx, cy, r } })
 
 export const MOTIFS: Record<CheeseMotif, { cheese: string, shapes: Shape[] }> = {
-  // A board with its handle: Woodworking's.
-  board: { cheese: 'The board', shapes: [{ tag: 'path', attrs: { d: 'M6 9.5A2.5 2.5 0 0 1 8.5 7H10V4.5a2 2 0 0 1 4 0V7h1.5A2.5 2.5 0 0 1 18 9.5v9a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5Z' } }, cut('M9.5 11v6.5'), cut('M14.5 11v6.5'), cut('M12 4.6v.01', 1.6)] },
+  // A board with its handle and a wedge on it: Woodworking's.
+  board: { cheese: 'The board', shapes: [{ tag: 'path', attrs: { d: 'M6 9.5A2.5 2.5 0 0 1 8.5 7H10V4.5a2 2 0 0 1 4 0V7h1.5A2.5 2.5 0 0 1 18 9.5v9a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5Z' } }, { tag: 'path', attrs: { 'd': 'M8.9 16.6 12.6 10.8 15.2 16.6Z', 'fill': 'none', 'stroke-width': 1.3, 'stroke-linejoin': 'round', 'data-knockout': 1 } }, cut('M12 4.6v.01', 1.6)] },
   // A wheel with a wedge out of it: the admin's.
   brie: { cheese: 'Brie', shapes: [{ tag: 'path', attrs: { d: 'M12 12V4a8 8 0 1 0 8 8Z' } }, { tag: 'path', attrs: { d: 'M14 10V3.6A6.8 6.8 0 0 1 20.4 10Z' } }] },
   gouda: { cheese: 'Gouda', shapes: [dot(12, 12, 7), { tag: 'circle', attrs: { cx: 12, cy: 12, r: 4, fill: 'none', 'stroke-width': 1.4, 'data-knockout': 1 } }] },
@@ -17,6 +17,6 @@ export const MOTIFS: Record<CheeseMotif, { cheese: string, shapes: Shape[] }> = 
   stilton: { cheese: 'Stilton', shapes: [stroke('M2 8C8 4 13 12 22 7'), stroke('M2 13C8 9 14 17 22 12', 1.8), stroke('M2 18C8 14 14 21 22 17', 2.2)] },
   emmental: { cheese: 'Emmental', shapes: [dot(7, 8, 3), dot(16, 6, 2), dot(15, 15, 4), dot(6, 17, 2)] },
   parmigiano: { cheese: 'Parmigiano Reggiano', shapes: [6, 12, 18].flatMap(y => [4, 9, 14, 19].map(x => dot(x, y, 1.4)))},
-  morbier: { cheese: 'Morbier', shapes: [{ tag: 'rect', attrs: { x: 2, y: 11, width: 20, height: 2.5, rx: 1 } }] },
+  morbier: { cheese: 'Morbier', shapes: [{ tag: 'rect', attrs: { x: 3.5, y: 5.5, width: 17, height: 13, rx: 3 } }, cut('M3 12h18', 1.8)] },
   chevre: { cheese: 'Chèvre', shapes: [[5, 6, 30], [14, 5, -20], [9, 12, 60], [18, 13, 10], [6, 18, -40], [15, 19, 45]].map(([x, y, a]) => ({ tag: 'rect', attrs: { x, y, width: 4, height: 1.4, rx: 0.7, transform: `rotate(${a} ${x} ${y})` } }) as Shape) },
 }

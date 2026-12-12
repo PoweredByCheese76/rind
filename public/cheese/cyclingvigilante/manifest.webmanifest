@@ -1,0 +1,36 @@
+{
+  "id": "/",
+  "name": "CyclingVigilante",
+  "short_name": "CyclingVigilante",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/cheese/cyclingvigilante/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/cheese/cyclingvigilante/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/cheese/cyclingvigilante/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/cheese/cyclingvigilante/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
