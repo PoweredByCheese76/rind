@@ -65,7 +65,8 @@ const height = (d: CheeseDetent) => d === 'full' ? innerHeight - 24 : d === 'hal
 function onDown(e: PointerEvent) {
   if (!matchMedia('(max-width: 719px)').matches || (e.target as Element).closest('button:not(.ch-grip)')) return
   drag.value = { from: e.clientY, height: el.value!.getBoundingClientRect().height, by: 0 }
-  ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+  // The grip keeps its own pointer: captured by the header, a mouse's click would go there and not step the sheet.
+  ;((e.target as Element).closest('.ch-grip') ?? e.currentTarget as Element).setPointerCapture(e.pointerId)
 }
 function onMove(e: PointerEvent) {
   if (drag.value) drag.value.by = e.clientY - drag.value.from
