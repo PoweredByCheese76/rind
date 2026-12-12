@@ -91,6 +91,19 @@
   }
 }
 
+/* `phone-nav="bottom"` (CheeseTopBar): the sections are a tab bar at the foot
+   of a phone's screen, each icon over its word. --cheese-foot is the room it
+   takes, for the page, the toasts and anything else of an app's that sits on
+   the bottom edge. Here, not in the component: a slotted link's icon is out
+   of a scoped style's reach. */
+:root { --cheese-foot: 0px; }
+.cheese-topbar.bottom-nav .ch-sections svg { display: none; }
+@media (max-width: 719px) {
+  :root:has(.cheese-topbar.bottom-nav) { --cheese-foot: calc(57px + env(safe-area-inset-bottom, 0px)); }
+  :root:has(.cheese-topbar.bottom-nav) body { padding-bottom: var(--cheese-foot); }
+  .cheese-topbar.bottom-nav .ch-sections svg { display: block; flex: none; width: 24px; height: 24px; }
+}
+
 /* The Cheese design system, for apps that set `cheese.system: true`.
    plugins/cheese-system.ts puts `cheese-app` on <html> with the app's two
    accents; `cheese-app-auto` (scheme 'both') follows the app's light/dark

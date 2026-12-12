@@ -3,7 +3,7 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
-import { chromium, type Browser, type BrowserContextOptions } from 'playwright-core'
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -87,6 +87,41 @@ describe('the design system in the page', () => {
     expect(await height({})).toBe(40)
     expect(await height({}, true)).toBe(32)
     expect(await height({ hasTouch: true, isMobile: true }, true)).toBe(44)
+  })
+
+  it('tells the browser to colour its bars as the page is, whoever chose', async () => {
+    const colours = (page: Page) => page.locator('meta[name="theme-color"]').evaluateAll(els => els.map(e => (e as HTMLMetaElement).content))
+    const html = await (await fetch(base)).text()
+    expect([...html.matchAll(/<meta name="theme-color"[^>]*content="([^"]+)"/g)].map(m => m[1])).toEqual(['#ffffff', '#1c1b19'])
+    const { page } = await open({ colorScheme: 'light' }, { 'cheese-theme': 'dark' })
+    await expect.poll(() => colours(page)).toEqual(['#1c1b19'])
+    const other = await open({ colorScheme: 'dark' })
+    await expect.poll(() => colours(other.page)).toEqual(['#1c1b19'])
+  })
+
+  it('has one mark, the app\'s own, that opens the apps', async () => {
+    const { page } = await open()
+    const marks = page.locator('.cheese-topbar .cheese-badge, .cheese-topbar .cheese-mark')
+    expect(await marks.count()).toBe(1)
+    await page.getByRole('button', { name: 'Powered by Cheese: home and apps' }).locator('.cheese-badge').click()
+    await page.getByRole('link', { name: 'Homefile' }).last().waitFor()
+  })
+
+  it('makes the sections a tab bar at the foot of a phone, and leaves room for it', async () => {
+    const { page } = await open({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })
+    const nav = page.getByRole('navigation', { name: 'Homefile sections' })
+    const box = (await nav.boundingBox())!
+    expect([box.x, box.width, Math.round(box.y + box.height)]).toEqual([0, 390, 800])
+    for (const a of await nav.getByRole('link').all()) {
+      const size = (await a.boundingBox())!
+      expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(44)
+      expect(await a.locator('svg').isVisible()).toBe(true)
+    }
+    expect(await page.evaluate(() => Number.parseFloat(getComputedStyle(document.body).paddingBottom))).toBeGreaterThanOrEqual(box.height)
+    // On a wider screen they are plain words in the bar.
+    const wide = await open()
+    expect(await wide.page.getByRole('navigation', { name: 'Homefile sections' }).locator('svg').first().isVisible()).toBe(false)
+    expect(await wide.page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe('0px')
   })
 
   it('never scrolls sideways on a phone', async () => {
