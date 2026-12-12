@@ -297,9 +297,13 @@ describe('using it', () => {
       await page.getByRole('button', { name: 'Edit', exact: true }).click()
       const sheet = page.getByRole('dialog', { name: 'Edit item' })
       await sheet.getByLabel('Item name').fill('Furnace filter')
-      // `keep`: a click on the backdrop loses nothing.
+      // `keep`: a click on the backdrop, or Escape however often, loses nothing.
       await page.mouse.click(5, 5)
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(400)
       expect(await sheet.isVisible()).toBe(true)
+      expect(await sheet.getByLabel('Item name').inputValue()).toBe('Furnace filter')
       await sheet.getByRole('button', { name: 'Save' }).click()
       await sheet.getByRole('button', { name: 'Saving…' }).waitFor()
       await sheet.waitFor({ state: 'hidden' })
