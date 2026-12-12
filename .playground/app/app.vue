@@ -28,6 +28,7 @@ function remove() {
   removed.value = true
   undo('Gutters removed', () => { removed.value = false })
 }
+useCheesePlaces([{ label: 'No access page', run: () => { tab.value = 'denied' }, kind: 'Sample' }])
 useCheeseKeys([{ keys: 'n', does: 'Add an item' }])
 // As an app's sign-in callback does: without its cookies, the session guard ends a sign-in that follows a sign-out.
 function signIn() {

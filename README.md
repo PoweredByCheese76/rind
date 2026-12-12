@@ -183,6 +183,10 @@ Keys are the same everywhere: "/" goes to the first visible element marked
 `data-cheese-search` (a box is focused, a button pressed) and "?" lists the shortcuts, with any
 the app adds through `useCheeseKeys([{ keys: 'n', does: 'Add an item' }])`.
 
+⌘K (Ctrl K) goes anywhere: the bar's sections, every app, Cheese Settings and Help, and what the
+app adds with `useCheesePlaces([{ label: 'Reports', to: '/reports' }])` (a getter for places that
+change). An app with a ⌘K of its own sets `go: false`.
+
 ## Single sign-on
 
 Cheese ID (Kanidm, auth.poweredbycheese.com) keeps the person's one session; each app keeps its

@@ -10,6 +10,7 @@ export default defineAppConfig({
     system: false,
     density: 'normal',
     install: false,
+    go: true,
     home: 'https://poweredbycheese.com',
     appsUrl: 'https://poweredbycheese.com/apps.json',
     admin: 'https://admin.poweredbycheese.com',

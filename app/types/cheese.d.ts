@@ -23,6 +23,8 @@ declare global {
     density: 'normal' | 'compact'
     /** Rind's Home Screen icon, manifest and favicon for this app (public/cheese/<app>/), in place of the app's own files. Needs `app`. */
     install: boolean
+    /** ⌘K goes anywhere (CheeseGo); false for an app with a ⌘K of its own. Needs `system`. */
+    go: boolean
     /** The family home page and the shared pages. */
     home: string
     /** Where the app switcher reads the list of apps (served by the home page). */

@@ -71,6 +71,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
       @settings="$emit('settings')" @help="$emit('help')" @sign-in="$emit('sign-in')" @sign-out="$emit('sign-out', $event)" @theme="$emit('theme', $event)"
     />
     <CheeseKeys v-if="cheese.system" />
+    <CheeseGo v-if="cheese.system && cheese.go" />
   </header>
 </template>
 
