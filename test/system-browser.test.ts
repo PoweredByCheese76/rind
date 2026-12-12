@@ -325,6 +325,11 @@ describe('using it', () => {
       await page.mouse.up()
     }
     await expect.poll(height).toBe(400)
+    // A mouse's click on the grip steps the sheet up, as a tap does.
+    await sheet.getByRole('button', { name: 'Make larger' }).click()
+    await expect.poll(height).toBe(776)
+    await drag(300)
+    await expect.poll(height).toBe(400)
     await drag(-300)
     await expect.poll(height).toBe(776)
     await drag(560)
