@@ -29,6 +29,9 @@ export const FAMILY: FamilyApp[] = [
   { app: 'woodworking', name: 'Woodworking', motif: 'board', accent: { light: '#7a4a21', dark: '#dba56a' }, url: 'https://woodworking.poweredbycheese.com', access: 'open' },
 ]
 
+/** The admin: never in the lists (the account menu offers it), but it has a badge and an icon like the rest. */
+export const ADMIN: FamilyApp = { app: 'admin', name: 'Cheese Admin', motif: 'brie', accent: { light: '#8a5a00', dark: '#f5c04a' }, url: 'https://admin.poweredbycheese.com', access: 'admin' }
+
 /** One entry of the home page's /apps.json. */
 export interface ListedApp { name: string, app: string, hobby: string, status: 'live' | 'beta' | 'building', url?: string | null, path: string, access?: CheeseAccess }
 

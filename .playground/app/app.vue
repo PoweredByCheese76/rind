@@ -3,6 +3,7 @@
 // The playground has no pages, so it says for itself that this address has nothing at it.
 if (useRoute().path === '/nothing-here') throw createError({ statusCode: 404, fatal: true })
 const me = ref<{ name: string, email: string } | null>({ name: 'Brie Larson-Smith', email: 'brie@example.com' })
+useHead({ title: 'Overview' })
 const picked = ref('')
 const compact = ref(false)
 useHead({ htmlAttrs: { class: computed(() => compact.value ? 'cheese-compact' : '') } })

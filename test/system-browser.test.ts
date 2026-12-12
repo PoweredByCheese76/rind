@@ -124,6 +124,18 @@ describe('the design system in the page', () => {
     expect(await wide.page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe('0px')
   })
 
+  it('can go on a phone\'s Home Screen, with the app\'s own icon and name', async () => {
+    const html = await (await fetch(base)).text()
+    expect(html).toContain('<title>Overview · Homefile</title>')
+    const href = html.match(/rel="manifest"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*rel="manifest"/)!.slice(1).find(Boolean)!
+    const manifest = await (await fetch(new URL(href, base))).json() as { name: string, icons: { src: string }[] }
+    expect(manifest.name).toBe('Homefile')
+    for (const src of [...manifest.icons.map(i => i.src), '/cheese/homefile/icon-180.png']) {
+      const res = await fetch(new URL(src, base))
+      expect([res.status, res.headers.get('content-type')]).toEqual([200, 'image/png'])
+    }
+  })
+
   it('never scrolls sideways on a phone', async () => {
     const { page } = await open({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

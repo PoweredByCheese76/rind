@@ -21,6 +21,8 @@ declare global {
     system: boolean
     /** 'compact' is for dense tools: 14px text and 32px controls (44px on touch). Needs `system`. */
     density: 'normal' | 'compact'
+    /** Rind's Home Screen icon, manifest and favicon for this app (public/cheese/<app>/), in place of the app's own files. Needs `app`. */
+    install: boolean
     /** The family home page and the shared pages. */
     home: string
     /** Where the app switcher reads the list of apps (served by the home page). */
