@@ -81,7 +81,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
   font: 500 14px/1.4 var(--cheese-font-body); color: var(--cheese-ink); background: var(--cheese-paper);
   border-bottom: 2px solid var(--cheese-accent);
 }
-.ch-brand { display: flex; align-items: center; gap: 8px; margin-right: 12px; color: var(--cheese-ink); text-decoration: none; font: 600 18px/1 var(--cheese-font-display); white-space: nowrap; }
+.ch-brand { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-right: 12px; color: var(--cheese-ink); text-decoration: none; font: 600 18px/1 var(--cheese-font-display); white-space: nowrap; }
 .ch-sections { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .ch-sections :slotted(a), .ch-sections :slotted(button) {
   box-sizing: border-box; display: flex; align-items: center; flex: none; min-height: 36px; margin: 0; padding: 0 12px;
