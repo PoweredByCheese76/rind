@@ -31,5 +31,16 @@
       matchDepTypes: ['packageManager', 'engines'],
       enabled: false,
     },
+    {
+      description: 'TypeScript 7 (the Go compiler) has no JS API yet: typescript-eslint and vue-tsc refuse it (lint fails). Lift once typescript-eslint supports TS 7.',
+      matchPackageNames: ['typescript'],
+      allowedVersions: '<7',
+    },
+    {
+      description: 'Overrides in pnpm-workspace.yaml are security floors, moved by hand: no majors.',
+      matchPackageNames: ['cross-spawn', 'tar'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
   ],
 }
