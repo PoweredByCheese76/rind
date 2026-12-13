@@ -11,7 +11,7 @@ Nuxt 4 layer (components, composables, utils, app.config defaults, `--cheese-*` 
 
 ## Workflow
 - Branch, PR, CI on the Mac's org runner; a PR that touches `.github/workflows/` is merged by Claude with `gh pr merge --squash` once green.
-- Release: tag `v1.x.y` on main and push only that tag; every app pins an exact tag. Leave `v1` where it is unless G asks. A breaking change is `v2`.
+- Release: change `VERSION` in the PR (semver; a breaking change is 2.0.0). Once main is green, the shared CI tags `v<VERSION>` itself (ci.env `RELEASE=true`): never push a tag by hand. Every app pins an exact tag and Renovate opens the bump. Leave `v1` where it is unless G asks.
 
 ## Gotchas
 - The design system is opt-in (`cheese.system`): a rule that reaches an app's own elements goes under `.cheese-app`, in `@layer cheese`, at zero specificity (`:where`), so the app always wins. Global class names are `cheese-*`; `ch-*` is for classes inside a component's scoped styles.
