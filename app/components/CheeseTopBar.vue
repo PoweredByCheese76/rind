@@ -77,7 +77,9 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
 
 <style scoped>
 .cheese-topbar {
-  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 12px;
+  box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 56px; --ch-edge: 12px;
+  /* A phone on its side: clear of the notch. */
+  padding: 0 max(var(--ch-edge), env(safe-area-inset-right, 0px)) 0 max(var(--ch-edge), env(safe-area-inset-left, 0px));
   font: 500 14px/1.4 var(--cheese-font-body); color: var(--cheese-ink); background: var(--cheese-paper);
   border-bottom: 2px solid var(--cheese-accent);
 }
@@ -93,7 +95,7 @@ const accents = { '--cheese-accent-light': cheese.accent.light, '--cheese-accent
 .ch-tools { display: flex; align-items: center; gap: 4px; flex: none; color: var(--cheese-ink); }
 .ch-brand:focus-visible, .ch-sections :slotted(:focus-visible) { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
 @media (max-width: 719px) {
-  .cheese-topbar { gap: 4px; padding: 0 6px; }
+  .cheese-topbar { gap: 4px; --ch-edge: 6px; }
   .cheese-topbar:not(.phone-nav, .bottom-nav) .ch-sections :slotted(*) { display: none; }
   /* With phone-nav the sections get a row of their own under the bar, scrolling sideways if they must. */
   .cheese-topbar.phone-nav { flex-wrap: wrap; }
