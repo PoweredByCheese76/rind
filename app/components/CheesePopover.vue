@@ -66,6 +66,8 @@ defineExpose({ open })
     </button>
     <ClientOnly>
       <Teleport to="body">
+        <!-- On a touch screen, a tap outside only closes the panel: it never also presses what is under it. -->
+        <div v-if="open" class="ch-outside" @click="open = false" />
         <div
           v-if="open" :id="id" ref="panel" class="cheese-popover-panel" :class="{ 'cheese-dark': dark }"
           :style="{ ...place, width: `${width}px` }" @click="onPanelClick"
@@ -85,12 +87,16 @@ defineExpose({ open })
 }
 .ch-trigger:hover, .ch-trigger[aria-expanded="true"] { background: var(--cheese-hover); }
 .ch-trigger:focus-visible { outline: 2px solid var(--cheese-gold); outline-offset: 2px; }
+.ch-outside { display: none; }
 .cheese-popover-panel {
   position: fixed; z-index: 2147483000; box-sizing: border-box;
-  max-width: calc(100vw - 16px); overflow-y: auto; padding: 8px; text-align: left;
+  max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; text-align: left;
   font: 500 14px/1.4 var(--cheese-font-body);
   background: var(--cheese-paper); color: var(--cheese-ink); border: 1px solid var(--cheese-rule); border-radius: 14px;
   box-shadow: 0 12px 32px rgb(0 0 0 / .18);
 }
-@media (pointer: coarse) { .ch-trigger { min-width: 44px; height: 44px; } }
+@media (pointer: coarse) {
+  .ch-trigger { min-width: 44px; height: 44px; }
+  .ch-outside { display: block; position: fixed; inset: 0; z-index: 2147483000; }
+}
 </style>

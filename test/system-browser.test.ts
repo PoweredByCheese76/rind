@@ -205,7 +205,7 @@ describe('using it', () => {
     const panel = page.getByRole('dialog', { name: 'Homefile settings' })
     await panel.waitFor()
     // The first section shows, and the URL says so; the page underneath is still there.
-    expect(await panel.getByRole('navigation').getByRole('button').allInnerTexts()).toEqual(['General', 'Alerts'])
+    expect(await panel.getByRole('navigation').getByRole('button').allInnerTexts()).toEqual(['General', 'Alerts', 'Household', 'Members', 'Your data'])
     expect(new URL(page.url()).searchParams.get('settings')).toBe('general')
     await panel.getByLabel('Default room').waitFor()
     await panel.getByRole('button', { name: 'Alerts' }).click()
@@ -380,6 +380,27 @@ describe('using it', () => {
     // Back online, it asks by itself.
     await page.context().setOffline(false)
     await page.getByText('Tried 2').waitFor()
+  })
+
+  it('closes a menu with a tap outside on a phone, without pressing what is under the tap', async () => {
+    const { page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    const under = await page.getByRole('button', { name: 'Add a document' }).boundingBox()
+    const tap = () => page.touchscreen.tap(under!.x + 20, under!.y + 10)
+    await page.locator('.cheese-app-grid > button').tap()
+    await page.locator('.cheese-popover-panel').waitFor()
+    await tap()
+    await page.locator('.cheese-popover-panel').waitFor({ state: 'detached' })
+    expect(await page.getByText('Nothing to add in the playground').count()).toBe(0)
+    await tap()
+    await page.getByText('Nothing to add in the playground').waitFor()
+  })
+
+  it('shows the chosen App Settings section in a phone\'s strip, opened from a link', async () => {
+    const { page } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    await page.goto(`${base}/?settings=data`)
+    const on = page.getByRole('dialog', { name: 'Homefile settings' }).getByRole('button', { name: 'Your data' })
+    await on.waitFor()
+    await expect.poll(() => on.evaluate(el => el.getBoundingClientRect().right <= innerWidth)).toBe(true)
   })
 
   it('has one page for an address with nothing at it, with the family\'s bar', async () => {

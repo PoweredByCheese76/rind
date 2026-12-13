@@ -116,7 +116,7 @@ function apply(theme: 'light' | 'dark' | 'system') {
       :image="{ src: '/cheese/homefile/icon-512.png', alt: 'Homefile', width: 512, height: 512 }" @sign-in="signIn"
     />
     <!-- App Settings: the panel every app's settings open in. -->
-    <CheeseSettings :sections="[{ id: 'general', label: 'General' }, { id: 'alerts', label: 'Alerts', dot: 'warn' }]" title="Homefile settings">
+    <CheeseSettings :sections="[{ id: 'general', label: 'General' }, { id: 'alerts', label: 'Alerts', dot: 'warn' }, { id: 'household', label: 'Household' }, { id: 'members', label: 'Members' }, { id: 'data', label: 'Your data' }]" title="Homefile settings">
       <template #general>
         <CheeseSelect v-model="room" label="Default room" :options="[{ value: 'attic', label: 'Attic' }, { value: 'hall', label: 'Hall' }]" />
       </template>
@@ -125,6 +125,7 @@ function apply(theme: 'light' | 'dark' | 'system') {
         <div style="height: 900px" />
         <p id="quiet-hours">Quiet hours</p>
       </template>
+      <template #default="{ section }"><p>{{ section }}</p></template>
     </CheeseSettings>
     <CheeseToast />
     <!-- The older pull-down, kept for apps on an older pin. overflow: hidden, as some app headers have on phones. -->

@@ -29,6 +29,7 @@ const route = useRoute()
 const id = useId()
 const panel = ref<HTMLElement>()
 const main = ref<HTMLElement>()
+const nav = ref<HTMLElement>()
 
 const current = computed(() => {
   const s = state.value.section
@@ -76,6 +77,14 @@ function onKey(e: KeyboardEvent) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
 }
 
+/** On a phone the sections are a strip that scrolls sideways: the chosen one is brought to its middle. */
+async function showCurrent() {
+  await nextTick()
+  const strip = nav.value
+  const on = strip?.querySelector<HTMLElement>('[aria-current]')
+  if (strip && on) strip.scrollLeft = on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2
+}
+
 async function showAnchor() {
   const anchor = state.value.anchor
   await nextTick()
@@ -109,7 +118,10 @@ watch(current, async (now, was) => {
     if (before instanceof HTMLElement && before.isConnected) before.focus()
     before = null
   }
-  if (now !== null) showAnchor()
+  if (now !== null) {
+    showAnchor()
+    showCurrent()
+  }
 })
 // Every move of the app's router: one to an address with ?settings=… opens
 // the panel there; any other (another page, or this one without it) closes it.
@@ -138,7 +150,7 @@ onBeforeUnmount(() => {
           </button>
         </header>
         <div class="ch-body">
-          <nav class="ch-nav" :aria-label="`${title} sections`">
+          <nav ref="nav" class="ch-nav" :aria-label="`${title} sections`">
             <button
               v-for="s in sections" :key="s.id" type="button"
               :aria-current="s.id === current ? 'true' : undefined" :data-section="s.id" @click="pick(s.id)"
@@ -162,7 +174,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.cheese-settings { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 16px; background: rgb(0 0 0 / .45); }
+.cheese-settings { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); background: rgb(0 0 0 / .45); }
 .ch-panel { box-sizing: border-box; display: flex; flex-direction: column; width: min(880px, 100%); height: min(640px, 90vh); height: min(640px, 90dvh); color: var(--cheese-ink); background: var(--cheese-paper); border: 1px solid var(--cheese-rule); border-radius: var(--cheese-radius-card); box-shadow: 0 16px 48px rgb(0 0 0 / .24); font: var(--cheese-text)/1.5 var(--cheese-font-body); overflow: hidden; }
 .ch-panel:focus { outline: none; }
 .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 20px; }
