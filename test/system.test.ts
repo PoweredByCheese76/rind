@@ -62,7 +62,7 @@ describe('groupApps', () => {
     const g = names({})
     expect(Object.keys(g)).toEqual(['open', 'cheese-id', 'invite'])
     expect(g.open).toEqual(['sat_track', 'cyclingvigilante', 'woodworking'])
-    expect(g.invite).toEqual(['cheddar', 'chartbench', 'habit-tracker'])
+    expect(g.invite).toEqual(['cheddar', 'chartbench', 'habit-tracker', 'wheel'])
     expect([...g.open!, ...g['cheese-id']!, ...g.invite!].sort()).toEqual(all)
   })
   it('shows someone signed in every app, their own first, the last used at the top', () => {

@@ -26,6 +26,7 @@ export const FAMILY: FamilyApp[] = [
   { app: 'chartbench', name: 'Chartbench', motif: 'stilton', accent: { light: '#2456e6', dark: '#6f96ff' }, url: 'https://chartbench.poweredbycheese.com', access: 'admin' },
   { app: 'sat_track', name: 'Space Tasking', motif: 'emmental', accent: { light: '#15803d', dark: '#4ade80' }, url: 'https://satellite.poweredbycheese.com', access: 'open' },
   { app: 'habit-tracker', name: 'Habit Tracker', motif: 'parmigiano', accent: { light: '#6d5bd0', dark: '#c9b8ff' }, url: 'https://habit-tracker.poweredbycheese.com', access: 'admin' },
+  { app: 'wheel', name: 'Big Wheel', motif: 'gruyere', accent: { light: '#b4451f', dark: '#f0875a' }, url: 'https://wheel.poweredbycheese.com', access: 'admin' },
   { app: 'cyclingvigilante', name: 'CyclingVigilante', motif: 'morbier', accent: { light: '#5b6b00', dark: '#e2ff3d' }, url: 'https://cyclingvigilante.poweredbycheese.com', access: 'open' },
   { app: 'gather', name: 'Gather', motif: 'chevre', accent: { light: '#204e43', dark: '#7fb59a' }, url: 'https://gather.poweredbycheese.com', access: 'cheese-id' },
   { app: 'woodworking', name: 'Woodworking', motif: 'board', accent: { light: '#7a4a21', dark: '#dba56a' }, url: 'https://woodworking.poweredbycheese.com', access: 'open' },

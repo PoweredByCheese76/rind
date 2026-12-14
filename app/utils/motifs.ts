@@ -12,6 +12,8 @@ export const MOTIFS: Record<CheeseMotif, { cheese: string, shapes: Shape[] }> = 
   board: { cheese: 'The board', shapes: [{ tag: 'path', attrs: { d: 'M6 9.5A2.5 2.5 0 0 1 8.5 7H10V4.5a2 2 0 0 1 4 0V7h1.5A2.5 2.5 0 0 1 18 9.5v9a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 6 18.5Z' } }, { tag: 'path', attrs: { 'd': 'M8.9 16.6 12.6 10.8 15.2 16.6Z', 'fill': 'none', 'stroke-width': 1.3, 'stroke-linejoin': 'round', 'data-knockout': 1 } }, cut('M12 4.6v.01', 1.6)] },
   // A wheel with a wedge out of it: the admin's.
   brie: { cheese: 'Brie', shapes: [{ tag: 'path', attrs: { d: 'M12 12V4a8 8 0 1 0 8 8Z' } }, { tag: 'path', attrs: { d: 'M14 10V3.6A6.8 6.8 0 0 1 20.4 10Z' } }] },
+  // A whole wheel cut in wedges, like spokes: Big Wheel's.
+  gruyere: { cheese: 'Gruyère', shapes: [dot(12, 12, 8.5), cut('M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5')] },
   gouda: { cheese: 'Gouda', shapes: [dot(12, 12, 7), { tag: 'circle', attrs: { cx: 12, cy: 12, r: 4, fill: 'none', 'stroke-width': 1.4, 'data-knockout': 1 } }] },
   cheddar: { cheese: 'Cheddar', shapes: [{ tag: 'path', attrs: { d: 'M2 13L5 10.5L8 12.5L11 9.5L14 12L17 10L20 12.5L22 11V22H2Z' } }] },
   stilton: { cheese: 'Stilton', shapes: [stroke('M2 8C8 4 13 12 22 7'), stroke('M2 13C8 9 14 17 22 12', 1.8), stroke('M2 18C8 14 14 21 22 17', 2.2)] },
