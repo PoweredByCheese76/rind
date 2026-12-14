@@ -64,7 +64,7 @@ never change an app's own look, whether it uses Nuxt UI, Tailwind or plain CSS.
 In the app's `nuxt.config.ts`:
 
 ```ts
-export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.17.2'] })
+export default defineNuxtConfig({ extends: ['github:PoweredByCheese76/rind#v1.18.0'] })
 ```
 
 Pin an exact release: a build cache can't see a moved tag. The repository is public, so no token
@@ -75,7 +75,7 @@ export default defineAppConfig({
   cheese: {
     app: 'homefile',              // repository name, lowercase
     name: 'Homefile',
-    motif: 'gouda',               // board gouda cheddar stilton emmental parmigiano morbier chevre
+    motif: 'gouda',               // board gouda cheddar stilton emmental parmigiano morbier chevre gruyere
     accent: { light: '#3d7a5f', dark: '#5da882' },
     scheme: 'both',               // or 'light' / 'dark' for an app with one look
     system: true,                 // the design system on the whole page
