@@ -75,7 +75,7 @@ export default defineAppConfig({
   cheese: {
     app: 'homefile',              // repository name, lowercase
     name: 'Homefile',
-    motif: 'gouda',               // board gouda cheddar stilton emmental parmigiano morbier chevre gruyere
+    motif: 'gouda',               // board gouda cheddar stilton emmental parmigiano morbier chevre neufchatel
     accent: { light: '#3d7a5f', dark: '#5da882' },
     scheme: 'both',               // or 'light' / 'dark' for an app with one look
     system: true,                 // the design system on the whole page
