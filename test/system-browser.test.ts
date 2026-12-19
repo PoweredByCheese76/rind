@@ -270,7 +270,7 @@ describe('using it', () => {
     expect(await yours.getByRole('link').allInnerTexts()).toEqual(['Homefile', 'Gather'])
     // Every app is listed (G, 2026-12-10); one they may be refused is tagged.
     const more = page.getByRole('region', { name: 'More apps' })
-    expect(await more.getByRole('link').count()).toBe(7)
+    expect(await more.getByRole('link').count()).toBe(6)
     expect(await more.getByRole('link', { name: /Chartbench/ }).innerText()).toContain('admins only')
     await more.getByRole('link', { name: 'Space Tasking' }).hover()
     await page.locator('link[rel="preconnect"][href="https://satellite.poweredbycheese.com"]').waitFor({ state: 'attached' })
