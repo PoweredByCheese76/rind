@@ -25,7 +25,7 @@ export const FAMILY: FamilyApp[] = [
   { app: 'cheddar', name: 'Cheddar', motif: 'cheddar', accent: { light: '#9a5300', dark: '#e8954f' }, url: 'https://cheddar.poweredbycheese.com', access: 'invite' },
   { app: 'chartbench', name: 'Chartbench', motif: 'stilton', accent: { light: '#2456e6', dark: '#6f96ff' }, url: 'https://chartbench.poweredbycheese.com', access: 'admin' },
   { app: 'sat_track', name: 'Space Tasking', motif: 'emmental', accent: { light: '#15803d', dark: '#4ade80' }, url: 'https://satellite.poweredbycheese.com', access: 'open' },
-  { app: 'wheel', name: 'Pulse', motif: 'neufchatel', accent: { light: '#b4451f', dark: '#f0875a' }, url: 'https://pulse.poweredbycheese.com', access: 'admin' },
+  { app: 'wheel', name: 'Whey', motif: 'neufchatel', accent: { light: '#b4451f', dark: '#f0875a' }, url: 'https://pulse.poweredbycheese.com', access: 'admin' },
   { app: 'cyclingvigilante', name: 'CyclingVigilante', motif: 'morbier', accent: { light: '#5b6b00', dark: '#e2ff3d' }, url: 'https://cyclingvigilante.poweredbycheese.com', access: 'open' },
   { app: 'gather', name: 'Gather', motif: 'chevre', accent: { light: '#204e43', dark: '#7fb59a' }, url: 'https://gather.poweredbycheese.com', access: 'cheese-id' },
   { app: 'woodworking', name: 'Woodworking', motif: 'board', accent: { light: '#7a4a21', dark: '#dba56a' }, url: 'https://woodworking.poweredbycheese.com', access: 'open' },
