@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Big Wheel",
-  "short_name": "Big Wheel",
+  "name": "Pulse",
+  "short_name": "Pulse",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
